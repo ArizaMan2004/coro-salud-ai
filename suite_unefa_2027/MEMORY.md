@@ -4,7 +4,7 @@ Memoria persistente del workspace académico.
 
 ## Proyectos
 
-- **prj06_salud_publica_ia** — Coro Salud Pública IA. Backend NestJS sobre Express 5, frontend Angular, móvil Kotlin MVVM.
+- **prj06_salud_publica_ia** — Coro Salud Pública IA. Backend Express 5 ESM + Zod (desde 2026-12-16), frontend Angular, móvil Kotlin MVVM.
 
 ## Decisiones del workspace
 

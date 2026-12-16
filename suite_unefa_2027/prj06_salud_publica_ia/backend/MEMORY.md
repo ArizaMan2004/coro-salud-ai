@@ -1,21 +1,22 @@
 # MEMORY.md — Backend
 
-## Estado
+## Estado (2026-12-16)
 
-- NestJS 11 sobre Express 5, TypeScript estricto, MongoDB/Mongoose.
-- Módulos: `catalog`, `orientation`, `epidemiology` (+ gateway Socket.IO).
-- Seguridad clínica en `src/health.ts` (banderas rojas, disclaimer, similitud).
-- IA: `src/connectors/ai/ai-gateway.connector.ts` (remoto con fallback local determinista).
+- Express 5 ESM + Zod + Mongoose 9 + Socket.IO (reemplaza la API NestJS anterior; ver `../memory/architecture_decisions.md`).
+- Módulos: `auth`, `users`, `ambulatories`, `ai` (dispatch multi-agente + RAG), `epidemic-alerts` (radar).
+- JWT + roles (`coordinador_ambulatorio`, `epidemiologo`, `admin`) y rate limiting por ruta.
+- Embeddings locales deterministas (`api/ai/rag/embedder.js`); Claude opcional con `LLM_PROVIDER=anthropic`.
 
 ## Comandos verificados
 
-- `npm run typecheck` ✅
-- `npm test` ✅ 15 pruebas / 2 suites
-- `npm run build` ✅
+- `npm test` ✅ 30 pruebas / 5 suites (MongoDB en memoria)
+- `npm run dev:memory` ✅ arranca, siembra 8 centros, 8 insumos, 12 protocolos
 
 ## Pendientes
 
-- Autenticación JWT + RBAC.
-- Rate limiting.
-- Migrar validación a Zod si el docente lo exige.
+- Adaptar el frontend Angular y la app Kotlin a las rutas nuevas (`/api/ambulatories`, `/api/ai/dispatch`, `/api/epidemic-alerts`).
+- Trazabilidad QR de entregas (`/supplies/verify`, `/supplies/qr` del backend anterior).
+- Lectura de protocolos en PDF (hoy solo .txt/.md o JSON).
+- Refresh tokens y auditoría de acciones administrativas.
 - Endpoint de manifiesto de versión APK.
+- Reemplazar datos de demostración por el directorio y protocolos oficiales (MPPS).

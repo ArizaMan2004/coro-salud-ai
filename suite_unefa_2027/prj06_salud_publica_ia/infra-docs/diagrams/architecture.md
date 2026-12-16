@@ -12,7 +12,7 @@ graph TD
   B --> G[context]
   B --> H[skills]
   B --> I[memory]
-  C --> C1[api - NestJS]
+  C --> C1[api - Express 5 + Zod]
   C --> C2[server - despliegue]
   C --> C3[public - SPA]
 ```
@@ -23,7 +23,7 @@ graph TD
 sequenceDiagram
   participant U as Usuario
   participant W as Angular / Kotlin
-  participant A as API NestJS
+  participant A as API Express
   participant M as MongoDB
   participant I as Motor RAG
   U->>W: Consulta o reporte

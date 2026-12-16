@@ -26,3 +26,29 @@
 
 - **Síntoma:** si el seed fallaba, la conexión a MongoDB quedaba abierta.
 - **Solución:** el `catch` global ejecuta `disconnect()` antes de terminar.
+
+## 2026-12-16 — Falso positivo de la regla de diagnóstico
+
+- **Síntoma:** la respuesta "Lo más seguro es que un profesional te evalúe" era bloqueada como diagnóstico.
+- **Causa:** el patrón `DIAGNOSTICO` incluía "seguro es".
+- **Solución:** se cambió por "seguro que es" / "seguramente es" y se reformuló el mensaje.
+
+## 2026-12-16 — "Me duele el pecho" no disparaba la bandera roja
+
+- **Síntoma:** solo se detectaba "dolor en el pecho".
+- **Solución:** patrón adicional `(duele|dolor|punzada|opresion|presion...) .{0,25} (pecho|torax|corazon)`.
+
+## 2026-12-16 — "Dónde hay pediatra" se enrutaba como búsqueda de insumo
+
+- **Causa:** la expresión genérica "dónde hay" bastaba para la intención `BUSCAR_INSUMO`.
+- **Solución:** la intención de insumo exige nombrar un insumo (vacuna, suero, nebulización, insulina...).
+
+## 2026-12-16 — Radar sin alertar con reportes equivalentes
+
+- **Síntoma:** "dolor de cabeza y de ojos" no se reconocía como dolor ocular y "mi hija" bajaba la similitud.
+- **Solución:** más frases para `dolor_ocular`; los conceptos de contexto (niños, embarazo, vacuna, nebulización) pesan como una palabra y no como un síntoma.
+
+## 2026-12-16 — Negación tratada como instrucción
+
+- **Síntoma:** "no deben suspender ni modificar un tratamiento" era bloqueado como `SUSPENDER_TRATAMIENTO`.
+- **Solución:** *lookbehind* que ignora el verbo cuando va precedido de "no debe(n)" o "ni".

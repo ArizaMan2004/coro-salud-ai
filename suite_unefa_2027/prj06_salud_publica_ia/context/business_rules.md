@@ -1,35 +1,46 @@
 # Reglas de negocio y matriz funcional
 
+Detalle completo en `system_context.md` §6–§7. Implementación en `backend/api/ai/` y `backend/api/epidemic-alerts/`.
+
 ## 1. Seguridad clínica (inmutable)
 
-| Regla | Implementación actual |
+| Regla | Implementación |
 | --- | --- |
-| No diagnosticar | `UNSAFE_CLAIM` filtra respuestas del modelo; fallback seguro |
-| No recetar ni indicar dosis | `MEDICAL_ACTION` bloquea la consulta antes del modelo y la respuesta después |
-| Banderas rojas primero | `RED_FLAGS` se evalúa antes de RAG, modelo o escritura |
-| Descargo ético | `DISCLAIMER` en toda orientación |
-| Derivación | Hospital Universitario Dr. Alfredo Van Grieken + 911/171 |
+| Banderas rojas primero | `RedFlagAgent` (`api/ai/config/red-flags.js`) se evalúa antes del enrutador, RAG, LLM y cualquier escritura en BD |
+| No diagnosticar | Patrón `DIAGNOSTICO` en la aduana Zod de salida (`api/ai/config/ethics.js`) |
+| No recetar ni indicar dosis | Patrones `DOSIS`, `FRECUENCIA`, `INDICACION_FARMACO`, `SUSPENDER_TRATAMIENTO`; si el ciudadano pide un medicamento se le explica que no se puede |
+| Respuesta bloqueada | Se intenta la versión local extractiva; si también falla, respuesta segura de respaldo. Se registra en `dispatch_logs` |
+| Descargo ético | Campo `disclaimer` obligatorio (literal) en el 100 % de las respuestas |
+| Derivación | Hospital Universitario Dr. Alfredo Van Grieken + 911 y 171 + centro con emergencia más cercano |
+| Solo protocolos con fuente | El RAG solo usa documentos indexados con `source`; sin fragmentos sobre el umbral no se inventa |
 
 ## 2. Radar epidemiológico
 
-- **Umbral:** ≥ 5 reportes con similitud ≥ 0,82 en radio ≤ 500 m y ventana ≤ 24 h.
-- **Emisión:** Socket.IO, namespace `/radar`, evento `epidemiological-alert`.
-- **Privacidad:** no se guarda el texto; vector + ubicación con TTL de 7 días (`reportedAt`).
-- **Banderas rojas:** un reporte con signos críticos no se almacena como señal comunitaria; se responde con emergencia.
+- **Umbral:** ≥ 5 reportes con similitud ≥ 0,82, radio ≤ 500 m, ventana ≤ 24 h (variables `RADAR_*`).
+- **Agrupación:** se compara cada reporte nuevo con sus vecinos geográficos de la ventana; si ya existe una alerta abierta de la misma categoría a ≤ 500 m, se actualiza en vez de duplicarse.
+- **Severidad:** `PREVENTIVA` (5–9 reportes) · `ALTA` (≥ 10).
+- **Gestión:** el epidemiólogo cambia el estado (`ACTIVA → EN_SEGUIMIENTO → CERRADA/DESCARTADA`) con nota; queda en `history`.
+- **Emisión:** Socket.IO `epidemic:alert` / `epidemic:alert:updated` (+ `/radar` `epidemiological-alert` por compatibilidad).
+- **Alertas preventivas:** requieren validación humana antes de comunicarse como brote confirmado.
 
 ## 3. Roles y permisos (RBAC)
 
-- **Estado actual:** lecturas públicas + envío de reportes anónimos y orientación. Sin autenticación.
-- **Escrituras administrativas:** deshabilitadas hasta implementar JWT, roles y auditoría.
-- **Roles previstos:** `ciudadano` (consulta/reporte), `operador` (gestión de catálogo), `admin` (usuarios y configuración).
+| Rol | Puede |
+| --- | --- |
+| Ciudadano (anónimo) | Orientador, mapa, insumos, reportes anónimos, alertas activas y estadísticas |
+| `coordinador_ambulatorio` | Actualizar datos, guardias e inventario **solo de su centro** |
+| `epidemiologo` | Gestionar alertas, ver detalle de reportes agrupados, indexar protocolos |
+| `admin` | Todo lo anterior + usuarios, centros y catálogo de insumos |
 
 ## 4. Datos y calidad
 
-- Coordenadas de centros marcadas como `approximate`/`unverified` cuando no están confirmadas.
-- Catálogo e inventario son referencias institucionales, no disponibilidad en tiempo real.
-- Zona horaria y locale: `es-VE`.
+- Centros y protocolos actuales son **de demostración** (`isDemoData` / `isDemo`): coordenadas aproximadas y horarios sin verificar.
+- Un centro sin actualizar en > 24 h se marca `possiblyOutdated` y el orientador sugiere confirmar por teléfono.
+- El estado del inventario lo calcula el servidor; lotes vencidos cuentan como agotados.
+- Zona horaria: Venezuela (UTC−4) para horarios y guardias.
 
 ## 5. Privacidad
 
-- Sin datos personales en las consultas: el texto del orientador no se persiste.
-- Reportes comunitarios anónimos; ubicación precisa con expiración.
+- Ciudadanos sin cuenta; no se guarda IP ni identificador de dispositivo.
+- El texto del orientador y de los reportes **no se persiste**. De los reportes solo quedan conceptos clínicos, vector, categoría y ubicación redondeada (~100 m), con TTL de 7 días.
+- `dispatch_logs` guarda solo metadatos (intención, agentes, latencia, bloqueos) con TTL de 90 días.

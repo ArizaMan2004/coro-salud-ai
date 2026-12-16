@@ -7,7 +7,7 @@ Usuario web / móvil
         │ HTTPS
         ▼
 ┌─────────────────────────────────────────────┐
-│ backend/api  (NestJS 11 sobre Express 5)     │
+│ backend  (Express 5 ESM + Zod + Socket.IO)   │
 │  ├── /api/v1/catalog   (centros, insumos, QR)│
 │  ├── /api/v1/orientation (RAG + safety)      │
 │  ├── /api/v1/reports   (radar comunitario)   │
@@ -24,7 +24,7 @@ backend/public  ← build de frontend (Angular)
 ## Capas
 
 - **Frontend (Angular):** SPA con componentes standalone y signals. Consume REST y Socket.IO.
-- **Backend (NestJS/Express):** validación, reglas de seguridad clínica, RAG, radar y persistencia.
+- **Backend (Express 5 + Zod):** validación, reglas de seguridad clínica, RAG, radar y persistencia.
 - **Datos (MongoDB):** `facilities`, `supplies`, `protocols` y `communityreports` (TTL 7 días).
 - **Móvil (Kotlin):** cliente Android MVVM que consume la misma API.
 - **IA:** embeddings remotos (AI Gateway) con fallback local determinista; recuperación híbrida coseno + léxica.

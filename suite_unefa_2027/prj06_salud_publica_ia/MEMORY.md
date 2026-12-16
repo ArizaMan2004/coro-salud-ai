@@ -4,7 +4,7 @@ Memoria del proyecto Coro Salud Pública IA.
 
 ## Estado
 
-- Backend NestJS sobre Express 5 operativo en `backend/api`.
+- Backend Express 5 ESM + Zod + Mongoose en `backend/` (2026-12-16, reemplaza la API NestJS). JWT + roles, rate limit, motor multi-agente RAG y radar.
 - Frontend Angular Standalone en `frontend`, compila hacia `backend/public`.
 - App móvil Android Kotlin MVVM en `movil` (scaffold completo, requiere Android Studio para compilar el APK).
 - Base de datos MongoDB local/Atlas con índices `2dsphere`, únicos y TTL.

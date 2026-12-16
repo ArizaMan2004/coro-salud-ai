@@ -17,8 +17,35 @@
 - **Decisión:** app Android nativa en Kotlin con MVVM, Jetpack Compose, Retrofit y Corrutinas, alineada al stack del proyecto (`Kotlin MVVM`).
 - **Consecuencia:** estructura en `movil/app/src/main/java/.../{models,services,screens,components,viewmodels,ui/theme}`.
 
+## 2026-12-16 — Backend reescrito en Express 5 ESM + Zod (reemplaza NestJS)
+
+- **Contexto:** el Documento Maestro y el Prompt 1.1 piden Node.js 26 ESM + Express 5 + Zod; la API NestJS usaba TypeScript + class-validator y no tenía autenticación ni rate limiting.
+- **Decisión:** nueva API en `backend/` con la estructura del kit (`api/<modulo>`, `bin/server.js` con la clase WebServer, `helpers`, `middlewares`, `seeders`). Módulos: `auth`, `users`, `ambulatories`, `ai`, `epidemic-alerts`. Se reutilizan del backend anterior: centros y protocolos del seed, reglas de privacidad (sin texto, TTL 7 días), contactos 911/171 y varias banderas rojas.
+- **Consecuencia:** las rutas cambian (`/api/v1/*` → `/api/ambulatories`, `/api/ai/dispatch`, `/api/epidemic-alerts`); el frontend Angular y la app Kotlin deben adaptarse. Se mantiene el namespace Socket.IO `/radar` por compatibilidad.
+
+## 2026-12-16 — Reglas éticas en código, no solo en el prompt
+
+- **Decisión:** `RedFlagAgent` determinista se ejecuta antes que todo; una aduana Zod de salida rechaza dosis, frecuencias, indicaciones de fármacos, suspensión de tratamientos y diagnósticos, y exige el descargo literal. Si bloquea texto del LLM se usa la versión local extractiva; si no, una respuesta segura.
+- **Motivo:** un LLM puede ignorar el system prompt; la métrica exige 0 % de prescripciones y 100 % de descargos.
+
+## 2026-12-16 — Embeddings locales deterministas y LLM opcional
+
+- **Decisión:** embeddings por *feature hashing* (conceptos clínicos en español con peso 5, palabras 1, trigramas 0,15; dimensión 512). Funciona sin internet ni claves. Claude es opcional (`LLM_PROVIDER=anthropic`, modelo `claude-opus-5-5`, esfuerzo bajo, *fallback* del servidor activado) solo para clasificar intención y redactar.
+- **Calibración:** reportes del mismo cuadro → similitud 0,83–0,98; categorías distintas → ≈0. Se mantiene el umbral del radar 0,82. Para el RAG se usa `RAG_MIN_SIMILARITY=0.35` (consulta corta vs. fragmento largo).
+- **Pendiente:** evaluar un modelo de embeddings semánticos; cambiarlo obliga a re-indexar y recalibrar.
+
+## 2026-12-16 — Modelo de datos
+
+- Colecciones: `ambulatories` (guardias como subdocumentos con fechas), `supplies` (catálogo) + `supplystocks` (inventario por centro, estado calculado por el servidor), `protocoldocuments` + `protocolchunks` (RAG), `communityreports` (TTL 7 días, sin texto), `epidemicalerts` (con historial), `users`, `dispatchlogs` (solo metadatos, TTL 90 días).
+- Coordenadas GeoJSON `[lng, lat]` con índices `2dsphere`; Zod rechaza ubicaciones fuera de Coro–La Vela.
+
+## 2026-12-16 — bcryptjs en lugar de bcrypt nativo
+
+- **Motivo:** `bcrypt` requiere compilar un módulo nativo (problemático en Windows / Node 26); `bcryptjs` es compatible y no necesita compilación.
+
 ## Pendientes
 
-- Autenticación JWT + RBAC.
-- Actualización de Angular 20 → 22.
-- Migración de validación a Zod si se exige explícitamente.
+- Adaptar frontend Angular (y actualizarlo a 22) y app Kotlin a las rutas nuevas.
+- Trazabilidad QR de entregas de insumos.
+- Lectura de protocolos PDF; protocolos y directorio oficiales del MPPS.
+- Refresh tokens y auditoría de acciones administrativas.

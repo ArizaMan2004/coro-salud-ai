@@ -15,7 +15,7 @@ prj06_salud_publica_ia/
 ├── skills/           Guías metodológicas
 ├── memory/           Decisiones y errores resueltos
 ├── infra-docs/       Diagramas, imágenes y documentación teórica
-├── backend/          API NestJS sobre Express 5 · public/ (SPA) · server/ (despliegue)
+├── backend/          API Express 5 ESM + Zod + Mongoose · public/ (SPA) · server/ (despliegue)
 ├── frontend/         Angular 20 Standalone + Signals + Bootstrap 5.3
 └── movil/            Android Kotlin MVVM (Jetpack Compose + Retrofit)
 ```
@@ -39,20 +39,19 @@ backend\server\scripts\start-stack.cmd
 backend\server\scripts\dev-stack.cmd
 ```
 
-Variables de entorno en `.env.development.local` (raíz del proyecto):
+Variables de entorno en `backend/.env` (copia `backend/.env.example`; ahí están todas las opciones):
 
 ```env
-MONGODB_URI=mongodb://127.0.0.1:27017/coro_salud
-API_PORT=3001
-WEB_ORIGIN=http://localhost:4200,http://localhost:3001
+MONGO_URI=mongodb://127.0.0.1:27017/db_coro_salud_ia
+PORT=3001
+CORS_ORIGINS=http://localhost:4200,http://localhost:3001
 LOCAL_EMERGENCY_CONTACTS=911, 171
 ```
 
 ## Calidad
 
 ```cmd
-npm --prefix backend/api run typecheck
-npm --prefix backend/api test      :: 15 pruebas, 2 suites
+npm --prefix backend test          :: 30 pruebas, 5 suites (MongoDB en memoria)
 npm --prefix frontend run build    :: escribe en backend/public
 ```
 

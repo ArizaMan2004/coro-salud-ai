@@ -25,7 +25,7 @@ prj06_salud_publica_ia/
 ├── skills/            # guías metodológicas
 ├── memory/            # memoria persistente
 ├── infra-docs/        # diagramas, imágenes y documentación teórica
-├── backend/           # api (NestJS sobre Express 5), server y public
+├── backend/           # API Express 5 ESM + Zod (api/, bin/, ...), server y public
 ├── frontend/          # Angular Standalone + Signals
 └── movil/             # Android Kotlin MVVM
 ```
@@ -34,9 +34,9 @@ prj06_salud_publica_ia/
 
 ```powershell
 # Backend
-npm --prefix backend/api run typecheck
-npm --prefix backend/api test
-npm --prefix backend/api run seed
+npm --prefix backend test
+npm --prefix backend run seed
+npm --prefix backend run dev:memory   # sin MongoDB instalado
 
 # Frontend (compila hacia backend/public)
 npm --prefix frontend run build

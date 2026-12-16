@@ -24,7 +24,7 @@ yarn-error.log*
 /suite_unefa_2027/prj06_salud_publica_ia/frontend/.angular/
 /suite_unefa_2027/prj06_salud_publica_ia/frontend/dist/
 /suite_unefa_2027/prj06_salud_publica_ia/backend/public/
-/suite_unefa_2027/prj06_salud_publica_ia/backend/api/dist/
+/suite_unefa_2027/prj06_salud_publica_ia/backend/node_modules/
 
 # vercel
 .vercel
