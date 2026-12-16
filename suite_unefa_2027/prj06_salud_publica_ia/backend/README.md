@@ -13,7 +13,8 @@ backend/
 │   ├── epidemic-alerts/   # reportes anónimos, radar (≥5, ≥0.82, 500 m, 24 h) y alertas Socket.IO
 │   ├── campaigns/         # jornadas preventivas (vacunación, prenatal, fumigación…)
 │   ├── committees/        # comités de salud por parroquia y sus canales
-│   └── notifications/     # bandeja de avisos y reparto automático (conector)
+│   ├── notifications/     # bandeja de avisos y reparto automático (conector)
+│   └── deliveries/        # comprobantes QR de entrega de insumos
 ├── bin/server.js          # clase WebServer (plantilla del kit)
 ├── config/env.js          # variables de entorno validadas con Zod
 ├── databases/             # conexión MongoDB (o MongoDB en memoria)
@@ -46,7 +47,7 @@ npm run dev
 ## Pruebas
 
 ```powershell
-npm test   # 50 pruebas: ética, banderas rojas, geobúsqueda, RAG, radar, permisos, avisos y servidor MCP
+npm test   # 57 pruebas: ética, banderas rojas, geobúsqueda, RAG, radar, permisos, avisos, servidor MCP y comprobantes QR
 ```
 
 ## IA

@@ -11,9 +11,10 @@
 - Consola: pestañas "Jornadas" y "Comités y avisos" (bandeja, aviso manual, registro de comités); radar con próximas jornadas.
 - Fechas de formularios en hora de Venezuela (UTC−4) sin depender del dispositivo.
 
+- Consola: registro de entregas con comprobante QR imprimible (librería `qrcode`); página pública `/verificar/:code`.
+
 ## Pendientes
 
 - Pruebas unitarias / e2e de componentes.
-- Trazabilidad QR de entregas (el backend actual no la expone).
 - Carga de protocolos en PDF desde la consola.
 - Gestión de usuarios desde la consola (hoy solo por API `/api/users`).

@@ -59,9 +59,14 @@
 - **Nuevas colecciones:** `committees`, `campaigns`, `notifications` (TTL 180 días).
 - **Configuración:** OpenCode en `.opencode/opencode.json` con credenciales por `{env:...}`; nunca en el repositorio.
 
+## 2026-12-16 — App móvil Kotlin y comprobantes QR (Prompt 4.1)
+
+- **App:** reescrita sobre el backend Express con 5 pestañas (Cerca por GPS, Orientar, Jornadas, Radar con reporte anónimo, Verificar QR). MVVM con `StateFlow`, `AppContainer` manual, Fused Location y lector QR de Google Play services (sin permiso de cámara). Radar por consulta cada 30 s.
+- **Compilación verificada:** JDK 17 + Android SDK 35 + Gradle 8.11.1 (wrapper incluido en el repo). Pruebas JVM con MockWebServer y prueba de contrato contra la API real.
+- **Comprobantes QR:** nueva colección `deliveries`; el QR codifica una URL pública de verificación para que funcione con la app y con cualquier cámara. Código aleatorio de 12 caracteres (~59 bits) en lugar de firmar el QR: la verificación siempre consulta al servidor y permite anular.
+- **Web:** registro de entregas con QR imprimible en la consola y página pública `/verificar/:code`.
+
 ## Pendientes
 
-- Adaptar la app Kotlin a las rutas nuevas.
-- Trazabilidad QR de entregas de insumos.
 - Lectura de protocolos PDF; protocolos y directorio oficiales del MPPS.
 - Refresh tokens y auditoría de acciones administrativas.

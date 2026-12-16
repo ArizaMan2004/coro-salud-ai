@@ -12,13 +12,21 @@ android {
         applicationId = "ve.gob.falcon.corosalud"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 200
+        versionName = "2.0.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
+        debug {
+            // 10.0.2.2 es el localhost del equipo anfitrión visto desde el emulador.
+            // Para un teléfono en la misma red usa: ./gradlew assembleDebug -PapiUrl=http://<IP>:3001/
+            val apiUrl = (project.findProperty("apiUrl") as String?) ?: "http://10.0.2.2:3001/"
+            buildConfigField("String", "API_BASE_URL", "\"$apiUrl\"")
+        }
         release {
             isMinifyEnabled = false
+            buildConfigField("String", "API_BASE_URL", "\"https://coro-salud-ia.atd-latam.com/\"")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -34,6 +42,11 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
     }
 }
 
@@ -56,6 +69,21 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
+
+    // GPS (ambulatorio abierto más cercano) y lector QR de comprobantes de entrega.
+    implementation("com.google.android.gms:play-services-location:21.3.0")
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
+}
+
+// Prueba de contrato contra la API real (opcional): -PcoroApiUrl=http://localhost:3001/
+tasks.withType<Test>().configureEach {
+    systemProperty("coroApiUrl", (project.findProperty("coroApiUrl") as String?) ?: "")
+    systemProperty("coroDeliveryCode", (project.findProperty("coroDeliveryCode") as String?) ?: "")
 }

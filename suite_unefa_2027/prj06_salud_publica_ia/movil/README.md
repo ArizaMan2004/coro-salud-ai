@@ -1,42 +1,72 @@
-# Móvil
+# Móvil — App Android Coro Salud
 
-Aplicación Android nativa de Coro Salud Pública IA: **Kotlin + MVVM + Jetpack Compose + Retrofit**.
+App nativa **Kotlin + MVVM + Jetpack Compose + Retrofit + corrutinas** (Prompt 4.1 / OE4).
 
-```text
-movil/
-├── app/
-│   ├── build.gradle.kts
-│   └── src/main/
-│       ├── AndroidManifest.xml
-│       ├── java/ve/gob/falcon/corosalud/
-│       │   ├── MainActivity.kt
-│       │   ├── models/        # data classes de la API
-│       │   ├── services/      # Retrofit, cliente HTTP y repositorio
-│       │   ├── screens/       # Inicio, Orientador, Centros, Insumos, Radar
-│       │   ├── components/    # composables reutilizables
-│       │   ├── viewmodels/    # ViewModel + StateFlow
-│       │   └── ui/theme/      # colores y tema Material 3
-│       └── res/              # strings, tema y configuración de red
-├── build.gradle.kts
-├── settings.gradle.kts
-├── gradle.properties
-└── README.md
-```
-
-## Compilar el APK
-
-1. Abrir `movil/` en Android Studio (JDK 17, SDK 35).
-2. Si no existe el Gradle wrapper, dejá que Android Studio lo sincronice (o ejecutá `gradle wrapper` con Gradle 8.9+).
-3. Ajustar la `BASE_URL` en `services/ApiClient.kt`:
-   - Emulador: `http://10.0.2.2:3001/api/v1/`
-   - Dispositivo en la misma red: `http://<IP-del-servidor>:3001/api/v1/`
-   - Producción: `https://coro-salud-ia.atd-latam.com/api/v1/`
-3. `Build > Build Bundle(s)/APK(s) > Build APK(s)`.
-4. Publicar el APK en `../backend/uploads/apks/` y actualizar `version.json`.
 ## Pantallas
 
-- **Inicio:** resumen del catálogo y accesos.
-- **Orientador:** consulta preventiva con descargo ético y aviso de emergencia.
-- **Centros:** red ambulatoria y guardias.
-- **Insumos:** inventario y verificación por código QR.
-- **Radar:** estadísticas 24 h y envío de señales comunitarias anónimas.
+| Pestaña | Qué hace | API |
+| --- | --- | --- |
+| **Cerca** | Ambulatorios, CDI y hospital **abiertos ahora** más cercanos por GPS, con filtro por especialidad, "Cómo llegar" (app de mapas) y "Llamar"; búsqueda de insumos y vacunas | `GET /api/ambulatories/nearest`, `/supplies/availability` |
+| **Orientar** | Chat con el orientador sanitario (banderas rojas → botón 911) | `POST /api/ai/dispatch` |
+| **Jornadas** | Jornadas de vacunación, control prenatal, etc., por parroquia | `GET /api/campaigns` |
+| **Radar** | Alertas abiertas y estadísticas 24 h (se actualiza cada 30 s) + **reporte comunitario anónimo** con el GPS | `GET /api/epidemic-alerts`, `/stats`, `POST /reports` |
+| **Verificar** | **Escanea el QR** de un comprobante de entrega de insumos (o escribe el código) y confirma si es válido | `GET /api/deliveries/verify/:code` |
+
+La franja roja superior (911 y 171 · Hospital Van Grieken) abre el marcador en cualquier pantalla.
+
+## Privacidad y permisos
+
+- **Ubicación:** solo si la persona la concede. Sin permiso, o fuera de Coro – La Vela, se usa el centro de Coro y se explica.
+  Los reportes comunitarios exigen la ubicación real del GPS.
+- **Cámara:** no se pide. El lector QR es el módulo de Google Play services, que corre fuera de la app.
+- La app no guarda conversaciones, reportes ni ubicaciones.
+
+## Estructura
+
+```text
+app/src/main/java/ve/gob/falcon/corosalud/
+├── CoroSaludApp.kt         # Application + AppContainer (API, repositorio, GPS)
+├── MainActivity.kt         # Scaffold, franja de emergencia, navegación de 5 pestañas
+├── data/                   # Models, CoroApi (Retrofit), CoroRepository (errores legibles),
+│                           # LocationProvider (Fused Location), Labels (español, fechas en hora VE)
+└── ui/
+    ├── components/         # chips, tarjetas, botón 911, Snackbar de errores, intents de mapas/llamada
+    ├── screens/            # Nearby, Guide, Campaigns, Radar, Verify
+    ├── viewmodels/         # un ViewModel + StateFlow por pantalla
+    └── theme/              # paleta institucional
+app/src/test/               # pruebas JVM (MockWebServer) + contrato contra la API real
+```
+
+## Compilar
+
+Requisitos: JDK 17 y Android SDK 35 (Android Studio los trae). El proyecto incluye el **Gradle wrapper**.
+
+```powershell
+cd movil
+.\gradlew.bat assembleDebug              # APK en app/build/outputs/apk/debug/app-debug.apk
+.\gradlew.bat testDebugUnitTest          # 8 pruebas de la capa de datos
+```
+
+Si compilas sin Android Studio, crea `movil/local.properties` con `sdk.dir=<ruta del Android SDK>` (no se sube al repo).
+
+### URL del backend
+
+- **Emulador:** por defecto `http://10.0.2.2:3001/` (el localhost del PC visto desde el emulador; arranca el backend con `PORT=3001`).
+- **Teléfono en la misma red:** `.\gradlew.bat assembleDebug -PapiUrl=http://<IP-del-PC>:3001/` y agrega esa IP a
+  `res/xml/network_security_config.xml` (el tráfico sin HTTPS solo se permite a direcciones de desarrollo).
+- **Release:** `https://coro-salud-ia.atd-latam.com/`.
+
+### Prueba de contrato contra la API real
+
+Con el backend encendido (`npm run dev:memory` con `PORT=3001`):
+
+```powershell
+.\gradlew.bat testDebugUnitTest -PcoroApiUrl=http://localhost:3001/
+# opcional: verificar un comprobante emitido desde la consola web
+.\gradlew.bat testDebugUnitTest -PcoroApiUrl=http://localhost:3001/ -PcoroDeliveryCode=<código>
+```
+
+## Publicar el APK
+
+1. `.\gradlew.bat assembleRelease` (firmado con la llave del proyecto, que **no** va al repositorio).
+2. Copiar el APK a `../backend/uploads/apks/` y actualizar `version.json` (`latestVersion`, `versionCode`, `apkUrl`, `changelog`).

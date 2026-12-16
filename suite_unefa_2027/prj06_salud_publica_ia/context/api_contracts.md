@@ -141,6 +141,17 @@ o `200 { accepted: false, emergency: true, message }` si el texto contiene bande
 
 Webhooks salientes: `POST` JSON `{ kind, event, refId, parishes, title, message, sentAt }` con cabecera `X-Coro-Signature: sha256=<HMAC(WEBHOOK_SECRET, body)>`.
 
+## Comprobantes QR de entrega (`/api/deliveries`)
+
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| GET | `/verify/:code` | público (60 / 15 min) | Acepta el código, `CORO-ENT-<código>` o la URL del QR → `{ valid, message, delivery? }` |
+| GET | `/ambulatory/:id` | coordinador del centro / admin | Entregas recientes con código, QR y nº de verificaciones |
+| POST | `/ambulatory/:id` | coordinador del centro / admin | `{ supplyId, quantity, notes? }` → descuenta inventario y devuelve `{ code, qrPayload, ... }` (409 si no alcanza) |
+| PATCH | `/:id/void` | coordinador del centro / admin | `{ reason, restock=true }` → anula y devuelve la existencia |
+
+Código: 12 caracteres sin 0/O/1/I/L. QR: `<PUBLIC_BASE_URL>/verificar/<código>` (lo abre cualquier cámara o la app). Sin datos de la persona.
+
 ## Servidor MCP `coro-salud`
 
 Ver `backend/microservices/mcp-connector/README.md` (10 herramientas + recurso `coro://reglas-seguridad`).

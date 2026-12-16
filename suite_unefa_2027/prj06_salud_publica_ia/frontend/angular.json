@@ -29,7 +29,8 @@
             },
             "deleteOutputPath": true,
             "allowedCommonJsDependencies": [
-              "leaflet"
+              "leaflet",
+              "qrcode"
             ]
           },
           "configurations": {

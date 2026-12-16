@@ -11,6 +11,7 @@ y datos en vivo por Socket.IO. Prompt 2.1 del Manual Maestro.
 | `/mapa` | AmbulatoryMapView | Mapa de centros (abierto / emergencia / cerrado), filtros por especialidad, parroquia y tipo, detalle con guardias, horario e inventario |
 | `/insumos` | SupplyAvailabilityView | Catálogo y existencias por centro, ordenadas por distancia; se refresca solo con `supply:updated` |
 | `/radar` | EpidemicRadarView | Alertas en vivo (`epidemic:alert`), círculos en el mapa, estadísticas 24 h y formulario de reporte anónimo |
+| `/verificar/:code` | — | Verificación pública de comprobantes QR de entrega (la abre la cámara del teléfono) |
 | `/gestion` | CenterAdminView | Login del personal; guardias e inventario (coordinador/admin), alertas y protocolos RAG (epidemiología/admin) |
 
 ## Estructura

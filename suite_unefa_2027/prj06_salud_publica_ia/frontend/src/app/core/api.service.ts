@@ -37,6 +37,8 @@ import type {
   NotificationStatus,
   NotificationItem,
   Parish,
+  DeliveryReceipt,
+  DeliveryVerification,
 } from './api.models';
 
 const BASE = '/api';
@@ -176,6 +178,23 @@ export class ApiService {
 
   retryNotification(id: string) {
     return this.http.post<ApiOk<NotificationItem>>(`${BASE}/notifications/${id}/retry`, {}).pipe(unwrap());
+  }
+
+  /* Comprobantes QR de entrega */
+  deliveries(ambulatoryId: string): Observable<DeliveryReceipt[]> {
+    return this.http.get<ApiOk<DeliveryReceipt[]>>(`${BASE}/deliveries/ambulatory/${ambulatoryId}`).pipe(unwrap());
+  }
+
+  createDelivery(ambulatoryId: string, body: { supplyId: string; quantity: number; notes?: string }): Observable<DeliveryReceipt> {
+    return this.http.post<ApiOk<DeliveryReceipt>>(`${BASE}/deliveries/ambulatory/${ambulatoryId}`, body).pipe(unwrap());
+  }
+
+  voidDelivery(id: string, reason: string): Observable<DeliveryReceipt> {
+    return this.http.patch<ApiOk<DeliveryReceipt>>(`${BASE}/deliveries/${id}/void`, { reason }).pipe(unwrap());
+  }
+
+  verifyDelivery(code: string): Observable<DeliveryVerification> {
+    return this.http.get<ApiOk<DeliveryVerification>>(`${BASE}/deliveries/verify/${encodeURIComponent(code)}`).pipe(unwrap());
   }
 
   /* Sesión */

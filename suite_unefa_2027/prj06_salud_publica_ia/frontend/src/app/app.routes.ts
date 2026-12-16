@@ -35,5 +35,15 @@ export const routes: Routes = [
     canActivate: [staffGuard],
     loadComponent: () => import('./pages/center-admin/center-admin.page').then((m) => m.CenterAdminPage),
   },
+  {
+    path: 'verificar',
+    title: 'Verificar comprobante · Coro Salud Pública IA',
+    loadComponent: () => import('./pages/verify/verify-delivery.page').then((m) => m.VerifyDeliveryPage),
+  },
+  {
+    path: 'verificar/:code',
+    title: 'Verificar comprobante · Coro Salud Pública IA',
+    loadComponent: () => import('./pages/verify/verify-delivery.page').then((m) => m.VerifyDeliveryPage),
+  },
   { path: '**', redirectTo: 'orientador' },
 ];

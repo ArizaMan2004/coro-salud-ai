@@ -415,3 +415,25 @@ export interface NotificationsResponse {
   totals: Partial<Record<NotificationStatus, number>>;
   data: NotificationItem[];
 }
+
+/* ───────── Comprobantes QR de entrega ───────── */
+
+export interface DeliveryReceipt {
+  id?: string;
+  code?: string;
+  qrPayload?: string;
+  notes?: string;
+  verifications?: number;
+  status: 'VALIDA' | 'ANULADA';
+  supply: { id: string; name: string; presentation?: string } | null;
+  quantity: number;
+  center: { id: string; name: string; parish: Parish } | null;
+  deliveredAt: string;
+  voidReason?: string;
+}
+
+export interface DeliveryVerification {
+  valid: boolean;
+  message: string;
+  delivery?: DeliveryReceipt;
+}

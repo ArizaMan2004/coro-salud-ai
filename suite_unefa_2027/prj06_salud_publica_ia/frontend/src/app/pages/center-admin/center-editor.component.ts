@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
+import { DeliveriesComponent } from './deliveries.component';
 import { ApiService, humanError } from '../../core/api.service';
 import { ToastService } from '../../core/toast.service';
 import type { AmbulatoryDetail, GuardInput, GuardStatus, Specialty, Supply } from '../../core/api.models';
@@ -27,7 +28,7 @@ interface StockRow {
 @Component({
   selector: 'coro-center-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, DeliveriesComponent],
   template: `
     @if (loading()) {
       <p class="small text-secondary" role="status">Cargando datos del centro…</p>
@@ -105,6 +106,10 @@ interface StockRow {
         <button type="button" class="btn btn-coro btn-sm" [disabled]="savingStock() || changedStock().length === 0" (click)="saveStock()">
           {{ savingStock() ? 'Guardando…' : 'Guardar inventario (' + changedStock().length + ' cambios)' }}
         </button>
+      </section>
+
+      <section class="mt-4">
+        <coro-deliveries [ambulatoryId]="ambulatoryId()" [stock]="c.stock" (stockChanged)="reloadStock()" />
       </section>
     } @else if (error(); as e) {
       <div class="alert alert-warning small" role="alert">{{ e }}</div>
@@ -221,6 +226,24 @@ export class CenterEditorComponent {
           this.savingStock.set(false);
           const e = humanError(err);
           this.toast.error(e.message, e.details?.join(' · ') ?? e.suggestion);
+        },
+      });
+  }
+
+  /** Recarga solo el inventario (sin perder cambios de guardias sin guardar). */
+  protected reloadStock(): void {
+    this.api
+      .ambulatory(this.ambulatoryId())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (center) => {
+          this.center.set(center);
+          this.stockRows.update((rows) =>
+            rows.map((r) => {
+              const s = center.stock.find((x) => x.supply.id === r.supply.id);
+              return s ? { ...r, quantity: s.quantity, original: { ...r.original, quantity: s.quantity } } : r;
+            }),
+          );
         },
       });
   }

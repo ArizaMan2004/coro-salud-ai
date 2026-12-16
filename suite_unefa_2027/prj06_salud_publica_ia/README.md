@@ -59,7 +59,7 @@ npm --prefix frontend run build    :: escribe en backend/public
 
 - **Orientador preventivo** con detección de banderas rojas, bloqueo de recetas/dosis/diagnósticos y RAG sobre protocolos aprobados.
 - **Red ambulatoria y guardias** con filtros por parroquia, tipo, guardia y texto.
-- **Insumos y vacunas** con existencias por centro en vivo (la trazabilidad QR está pendiente).
+- **Insumos y vacunas** con existencias por centro en vivo y **comprobantes QR** de entrega verificables desde la app o la web.
 - **Radar epidemiológico en vivo** por Socket.IO (namespace `/radar`), con privacidad por TTL.
 - **Gestión** de solo lectura hasta contar con autenticación, roles y auditoría.
 

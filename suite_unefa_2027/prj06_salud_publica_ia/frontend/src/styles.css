@@ -589,3 +589,20 @@ input:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Comprobante QR de entrega */
+.receipt {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  border: 2px dashed var(--coro-teal);
+  border-radius: 1rem;
+  padding: 1rem;
+  background: #fff;
+}
+@media print {
+  body * { visibility: hidden; }
+  #comprobante, #comprobante * { visibility: visible; }
+  #comprobante { position: absolute; left: 0; top: 0; border: 1px solid #000; }
+  .no-print { display: none !important; }
+}

@@ -9,7 +9,7 @@
 
 ## Comandos verificados
 
-- `npm test` ✅ 50 pruebas (MongoDB en memoria; incluye avisos con webhook real local y cliente MCP en memoria)
+- `npm test` ✅ 57 pruebas (MongoDB en memoria; incluye avisos con webhook real local, cliente MCP en memoria y comprobantes QR)
 - `npm run mcp` ✅ verificado con un cliente MCP por stdio
 - `npm run dev:memory` ✅ arranca, siembra 8 centros, 8 insumos, 12 protocolos
 
@@ -18,10 +18,12 @@
 - Avisos automáticos a comités por parroquia (alertas y jornadas), canales Telegram / correo / webhook, modo simulado por defecto.
 - Servidor MCP `coro-salud` con 10 herramientas en `microservices/mcp-connector`.
 
+## Comprobantes QR (2026-12-16)
+
+- `/api/deliveries`: registrar entrega (descuenta inventario), verificar (público), anular, listar.
+
 ## Pendientes
 
-- Adaptar la app Kotlin a las rutas nuevas (`/api/ambulatories`, `/api/ai/dispatch`, `/api/epidemic-alerts`). El frontend Angular ya está adaptado.
-- Trazabilidad QR de entregas (`/supplies/verify`, `/supplies/qr` del backend anterior).
 - Lectura de protocolos en PDF (hoy solo .txt/.md o JSON).
 - Refresh tokens y auditoría de acciones administrativas.
 - Endpoint de manifiesto de versión APK.

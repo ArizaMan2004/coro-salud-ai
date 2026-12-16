@@ -22,6 +22,7 @@ import epidemicAlertsRoutes from '../api/epidemic-alerts/epidemic-alerts.routes.
 import campaignsRoutes from '../api/campaigns/campaigns.routes.js';
 import committeesRoutes from '../api/committees/committees.routes.js';
 import notificationsRoutes from '../api/notifications/notifications.routes.js';
+import deliveriesRoutes from '../api/deliveries/deliveries.routes.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -90,6 +91,7 @@ class WebServer {
     this.app.use('/api/campaigns', campaignsRoutes);
     this.app.use('/api/committees', committeesRoutes);
     this.app.use('/api/notifications', notificationsRoutes);
+    this.app.use('/api/deliveries', deliveriesRoutes);
     this.app.use('/api', apiNotFound);
   }
 

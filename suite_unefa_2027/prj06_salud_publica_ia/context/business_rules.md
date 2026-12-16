@@ -54,3 +54,11 @@ Detalle completo en `system_context.md` §6–§7. Implementación en `backend/a
 - **Entrega:** `NOTIFY_DELIVERY=simulado` (por defecto) registra sin enviar; `real` usa Telegram, correo o webhook firmado. Un canal sin configurar deja el aviso `FALLIDO` y reintentable.
 - **Permisos:** comités los gestiona administración (epidemiología los ve enmascarados); jornadas: epidemiología, administración y coordinadores (solo su centro).
 - **Horarios:** los formularios interpretan fechas y horas en hora de Venezuela (UTC−4).
+
+## 7. Comprobantes de entrega de insumos (QR)
+
+- Al entregar un insumo, el centro registra la entrega: se descuenta del inventario y se emite un comprobante con código QR.
+- El comprobante **no guarda datos de la persona**: solo insumo, cantidad, centro y fecha.
+- Cualquiera puede verificarlo (app móvil, página `/verificar` o cámara del teléfono). Se cuentan las verificaciones.
+- Un comprobante emitido por error se **anula** con motivo; la existencia vuelve al inventario y la verificación lo muestra como anulado.
+- Solo el coordinador del centro (o administración) registra o anula entregas de ese centro.
