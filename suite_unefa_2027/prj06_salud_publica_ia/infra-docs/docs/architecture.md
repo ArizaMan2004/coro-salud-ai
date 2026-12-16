@@ -8,13 +8,14 @@ Usuario web / móvil
         ▼
 ┌─────────────────────────────────────────────┐
 │ backend  (Express 5 ESM + Zod + Socket.IO)   │
-│  ├── /api/v1/catalog   (centros, insumos, QR)│
-│  ├── /api/v1/orientation (RAG + safety)      │
-│  ├── /api/v1/reports   (radar comunitario)   │
-│  └── Socket.IO  /radar                      │
+│  ├── /api/ambulatories  (centros, insumos)   │
+│  ├── /api/ai/dispatch   (multi-agente + RAG) │
+│  ├── /api/epidemic-alerts (radar)            │
+│  ├── /api/auth, /api/users (JWT + roles)     │
+│  └── Socket.IO  (epidemic:*, supply:*)      │
 │         │                                    │
 │         ├── MongoDB (Mongoose, 2dsphere, TTL)│
-│         └── AI Gateway / embedding local     │
+│         └── Embeddings locales / Claude opc. │
 └─────────────────────────────────────────────┘
         │ sirve estáticos
         ▼
@@ -23,11 +24,11 @@ backend/public  ← build de frontend (Angular)
 
 ## Capas
 
-- **Frontend (Angular):** SPA con componentes standalone y signals. Consume REST y Socket.IO.
+- **Frontend (Angular 22):** SPA standalone + signals, 5 vistas (orientador, mapa Leaflet, insumos, radar, consola). Consume REST y Socket.IO.
 - **Backend (Express 5 + Zod):** validación, reglas de seguridad clínica, RAG, radar y persistencia.
-- **Datos (MongoDB):** `facilities`, `supplies`, `protocols` y `communityreports` (TTL 7 días).
+- **Datos (MongoDB):** `ambulatories`, `supplies`, `supplystocks`, `protocoldocuments`/`protocolchunks`, `communityreports` (TTL 7 días), `epidemicalerts`, `users`, `dispatchlogs`.
 - **Móvil (Kotlin):** cliente Android MVVM que consume la misma API.
-- **IA:** embeddings remotos (AI Gateway) con fallback local determinista; recuperación híbrida coseno + léxica.
+- **IA:** banderas rojas deterministas → enrutador → agentes; embeddings locales deterministas y Claude opcional; aduana Zod ética en la salida.
 
 ## Flujo del orientador
 

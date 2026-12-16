@@ -55,7 +55,7 @@ Roles: `coordinador_ambulatorio` (solo su centro), `epidemiologo`, `admin`.
 | --- | --- | --- | --- |
 | GET | `/` | público | `lat`, `lng`, `maxDistance` (m, def. 10000), `specialty`, `parish`, `type`, `openNow`, `limit` |
 | GET | `/nearest` | público | `lat`, `lng` (obligatorios), `specialty`, `limit` (≤10) → centros **abiertos** más cercanos |
-| GET | `/:id` | público | detalle + `stock` |
+| GET | `/:id` | público | detalle + `guards` (vigentes y futuras) + `stock` |
 | GET | `/supplies` | público | catálogo de insumos |
 | GET | `/supplies/availability` | público | `q` o `supplyId` o `category`, `lat`, `lng`, `includeOutOfStock`, `maxDistance`, `limit` |
 | POST | `/` | admin | centro nuevo (`code`, `name`, `type`, `municipality`, `parish`, `location` GeoJSON, `services`, `openingHours`) |

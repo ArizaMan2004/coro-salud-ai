@@ -43,9 +43,17 @@
 
 - **Motivo:** `bcrypt` requiere compilar un módulo nativo (problemático en Windows / Node 26); `bcryptjs` es compatible y no necesita compilación.
 
+## 2026-12-16 — Frontend Angular 22 (Prompt 2.1)
+
+- **Decisión:** se reescribe el frontend sobre la base visual anterior (paleta y estilos) en Angular 22.3, sin zone.js, con Router y las 5 vistas del Documento Maestro como rutas lazy (`/orientador`, `/mapa`, `/insumos`, `/radar`, `/gestion`).
+- **Mapa:** Leaflet + teselas de OpenStreetMap, marcadores circulares (sin imágenes) y círculos de alerta.
+- **Tiempo real:** un único `RealtimeService` (Socket.IO, namespace raíz) que expone signals y Subjects; aviso global al crearse una alerta.
+- **Sesión:** JWT en `sessionStorage`, interceptor que añade el token y guard para `/gestion`.
+- **Backend:** `GET /api/ambulatories/:id` ahora incluye `guards` vigentes y futuras, porque la consola reemplaza la lista completa y sin ellas se perderían las guardias programadas.
+
 ## Pendientes
 
-- Adaptar frontend Angular (y actualizarlo a 22) y app Kotlin a las rutas nuevas.
+- Adaptar la app Kotlin a las rutas nuevas.
 - Trazabilidad QR de entregas de insumos.
 - Lectura de protocolos PDF; protocolos y directorio oficiales del MPPS.
 - Refresh tokens y auditoría de acciones administrativas.

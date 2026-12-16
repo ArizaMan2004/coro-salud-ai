@@ -14,7 +14,7 @@
 
 ## Pendientes
 
-- Adaptar el frontend Angular y la app Kotlin a las rutas nuevas (`/api/ambulatories`, `/api/ai/dispatch`, `/api/epidemic-alerts`).
+- Adaptar la app Kotlin a las rutas nuevas (`/api/ambulatories`, `/api/ai/dispatch`, `/api/epidemic-alerts`). El frontend Angular ya está adaptado.
 - Trazabilidad QR de entregas (`/supplies/verify`, `/supplies/qr` del backend anterior).
 - Lectura de protocolos en PDF (hoy solo .txt/.md o JSON).
 - Refresh tokens y auditoría de acciones administrativas.

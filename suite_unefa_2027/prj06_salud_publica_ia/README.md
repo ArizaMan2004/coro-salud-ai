@@ -16,7 +16,7 @@ prj06_salud_publica_ia/
 ├── memory/           Decisiones y errores resueltos
 ├── infra-docs/       Diagramas, imágenes y documentación teórica
 ├── backend/          API Express 5 ESM + Zod + Mongoose · public/ (SPA) · server/ (despliegue)
-├── frontend/         Angular 20 Standalone + Signals + Bootstrap 5.3
+├── frontend/         Angular 22 Standalone + Signals + Bootstrap 5.3 + Leaflet
 └── movil/            Android Kotlin MVVM (Jetpack Compose + Retrofit)
 ```
 
@@ -59,7 +59,7 @@ npm --prefix frontend run build    :: escribe en backend/public
 
 - **Orientador preventivo** con detección de banderas rojas, bloqueo de recetas/dosis/diagnósticos y RAG sobre protocolos aprobados.
 - **Red ambulatoria y guardias** con filtros por parroquia, tipo, guardia y texto.
-- **Insumos y vacunas** con trazabilidad QR (verificación + PNG).
+- **Insumos y vacunas** con existencias por centro en vivo (la trazabilidad QR está pendiente).
 - **Radar epidemiológico en vivo** por Socket.IO (namespace `/radar`), con privacidad por TTL.
 - **Gestión** de solo lectura hasta contar con autenticación, roles y auditoría.
 

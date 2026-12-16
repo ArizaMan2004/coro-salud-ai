@@ -1,14 +1,16 @@
 # MEMORY.md — Frontend
 
-## Estado
+## Estado (2026-12-16)
 
-- Angular 20 Standalone + Signals + Bootstrap 5.3.
-- Componentes: orientador, centros/guardias, insumos/vacunas, radar en vivo y gestión.
-- `api.service.ts` centraliza HTTP tipado y Socket.IO (`/radar`).
-- Build verificado hacia `backend/public`.
+- Angular 22.3 Standalone + Signals, sin zone.js, Router con 5 vistas lazy, Bootstrap 5.3, Leaflet 1.9.
+- Conectado al backend Express (`/api/ambulatories`, `/api/ai/dispatch`, `/api/epidemic-alerts`, `/api/auth`) y a Socket.IO.
+- Build de producción verificado hacia `backend/public` (≈118 kB transferidos en la carga inicial).
+- Probado en navegador: orientador (normal y emergencia, escritorio y móvil), mapa, insumos, radar en vivo
+  (alerta automática al 5.º reporte), login y consola (guardias, inventario, alertas, protocolos).
 
 ## Pendientes
 
-- Actualizar Angular 20 → 22 (stack oficial).
-- Añadir filtro por centro en insumos.
-- Pruebas unitarias de componentes.
+- Pruebas unitarias / e2e de componentes.
+- Trazabilidad QR de entregas (el backend actual no la expone).
+- Carga de protocolos en PDF desde la consola.
+- Gestión de usuarios desde la consola (hoy solo por API `/api/users`).

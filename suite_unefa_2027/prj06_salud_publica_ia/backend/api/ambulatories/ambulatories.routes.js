@@ -55,7 +55,13 @@ router.get('/supplies/availability', validate(SupplySearchSchema, 'query'), asyn
 router.get('/:id', byId, async (req, res) => {
   const doc = await Ambulatory.findById(req.valid.params.id);
   if (!doc) throw notFound('El centro de salud');
-  res.json({ ok: true, data: { ...presentAmbulatory(doc), stock: await stockOfCenter(doc._id) } });
+  // Guardias vigentes y futuras (la consola de gestión las edita y las reemplaza completas).
+  const since = Date.now() - 24 * 3600 * 1000;
+  const guards = doc.guards
+    .filter((g) => g.endsAt.getTime() >= since)
+    .sort((a, b) => a.startsAt - b.startsAt)
+    .map((g) => ({ id: String(g._id), specialty: g.specialty, startsAt: g.startsAt, endsAt: g.endsAt, status: g.status, notes: g.notes }));
+  res.json({ ok: true, data: { ...presentAmbulatory(doc), guards, stock: await stockOfCenter(doc._id) } });
 });
 
 /* ───────────── Administración (personal autenticado) ───────────── */
