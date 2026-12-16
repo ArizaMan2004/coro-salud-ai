@@ -1,0 +1,41 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+
+# next.js (app heredada de la raíz)
+/.next/
+/out/
+
+# production
+/build
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files
+.env*
+!.env.example
+
+# Angular build and cache
+/suite_unefa_2027/prj06_salud_publica_ia/frontend/.angular/
+/suite_unefa_2027/prj06_salud_publica_ia/frontend/dist/
+/suite_unefa_2027/prj06_salud_publica_ia/backend/public/
+/suite_unefa_2027/prj06_salud_publica_ia/backend/api/dist/
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+# local agent/tooling
+/.claude/
+/graphify-out/
+
+# OS
+.DS_Store
+Thumbs.db
