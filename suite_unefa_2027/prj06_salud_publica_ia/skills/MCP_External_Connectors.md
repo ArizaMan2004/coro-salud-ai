@@ -2,7 +2,12 @@
 
 ## Uso en el proyecto
 
-El entorno OpenCode puede conectar servidores **MCP** (Model Context Protocol) como herramientas externas. En este proyecto se usan para desarrollo y despliegue, no para el runtime de la API.
+El entorno OpenCode puede conectar servidores **MCP** (Model Context Protocol) como herramientas externas.
+
+En este proyecto hay dos piezas:
+
+- **Servidor MCP `coro-salud`** (`backend/microservices/mcp-connector/`): proceso aparte, por stdio, que un asistente usa para consultar el radar y las jornadas, programar o suspender jornadas y avisar a comités. Opera la API REST con una cuenta de servicio (rol `epidemiologo`); no toca la base de datos directamente.
+- **Canales de entrega** (`backend/microservices/notifications/channels.js`): Telegram, correo y webhook firmado, usados por el backend para los avisos automáticos a comités.
 
 ## Reglas
 
@@ -23,4 +28,11 @@ El entorno OpenCode puede conectar servidores **MCP** (Model Context Protocol) c
 }
 ```
 
-Conectores previstos: correo institucional, notificaciones Telegram y webhooks de alertas del radar.
+Conectores implementados: correo (SMTP), Telegram (Bot API) y webhooks firmados (HMAC). Ver `backend/microservices/mcp-connector/README.md`.
+
+## Cómo agregar un canal
+
+1. Añadir el canal al enum `CHANNELS` (`api/committees/committee.model.js`) y su validación en `committees.routes.js`.
+2. Implementar la entrega en `channels.js` lanzando `ChannelError` con un mensaje legible si falla.
+3. Respetar `NOTIFY_DELIVERY=simulado` y no incluir datos personales en el mensaje.
+4. Agregar una prueba en `tests/notifications.test.js` y registrar la decisión en `memory/architecture_decisions.md`.

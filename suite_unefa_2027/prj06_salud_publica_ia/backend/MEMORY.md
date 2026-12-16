@@ -9,8 +9,14 @@
 
 ## Comandos verificados
 
-- `npm test` ✅ 30 pruebas / 5 suites (MongoDB en memoria)
+- `npm test` ✅ 50 pruebas (MongoDB en memoria; incluye avisos con webhook real local y cliente MCP en memoria)
+- `npm run mcp` ✅ verificado con un cliente MCP por stdio
 - `npm run dev:memory` ✅ arranca, siembra 8 centros, 8 insumos, 12 protocolos
+
+## Conector MCP (2026-12-16)
+
+- Avisos automáticos a comités por parroquia (alertas y jornadas), canales Telegram / correo / webhook, modo simulado por defecto.
+- Servidor MCP `coro-salud` con 10 herramientas en `microservices/mcp-connector`.
 
 ## Pendientes
 
@@ -20,3 +26,6 @@
 - Refresh tokens y auditoría de acciones administrativas.
 - Endpoint de manifiesto de versión APK.
 - Reemplazar datos de demostración por el directorio y protocolos oficiales (MPPS).
+
+- Recordatorio automático el día antes de cada jornada (requiere un planificador).
+- Canal WhatsApp (requiere cuenta empresarial).

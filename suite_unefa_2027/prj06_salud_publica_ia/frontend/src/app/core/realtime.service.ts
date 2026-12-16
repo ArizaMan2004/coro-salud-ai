@@ -31,6 +31,8 @@ export class RealtimeService {
   readonly alertUpdated$ = new Subject<EpidemicAlert>();
   readonly supplyUpdated$ = new Subject<SupplyUpdate>();
   readonly ambulatoryUpdated$ = new Subject<AmbulatoryUpdate>();
+  readonly campaignUpdated$ = new Subject<{ id: string; status: string }>();
+  readonly notificationsDispatched$ = new Subject<{ kind: string; event: string; notifications: number }>();
 
   constructor() {
     this.socket.on('connect', () => this.connection.set('connected'));
@@ -43,6 +45,8 @@ export class RealtimeService {
     this.socket.on('epidemic:alert:updated', (alert: EpidemicAlert) => this.alertUpdated$.next(alert));
     this.socket.on('supply:updated', (u: SupplyUpdate) => this.supplyUpdated$.next(u));
     this.socket.on('ambulatory:updated', (u: AmbulatoryUpdate) => this.ambulatoryUpdated$.next(u));
+    this.socket.on('campaign:updated', (c: { id: string; status: string }) => this.campaignUpdated$.next(c));
+    this.socket.on('notifications:dispatched', (n: { kind: string; event: string; notifications: number }) => this.notificationsDispatched$.next(n));
   }
 
   dismissLatestAlert(): void {

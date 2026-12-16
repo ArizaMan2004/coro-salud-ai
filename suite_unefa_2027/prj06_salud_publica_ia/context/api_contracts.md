@@ -117,6 +117,34 @@ Respuesta (`data`), validada por la aduana Zod de salida:
 `POST /reports` responde `201 { accepted: true, symptomCategory, parish, clusterSize, alert | null }`
 o `200 { accepted: false, emergency: true, message }` si el texto contiene banderas rojas (no se guarda).
 
+## Jornadas preventivas (`/api/campaigns`)
+
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| GET | `/` | público | Próximas jornadas (`parish`, `type`, `includePast`, `limit`) |
+| GET | `/:id` | público | Detalle |
+| POST | `/` | epidemiólogo / admin / coordinador (solo su centro) | `{ type, title, description?, ambulatoryId? \| place?, parishes[], startsAt, endsAt, targetGroup?, notify=true }` → `{ campaign, notifications }` |
+| PATCH | `/:id` | ídem | Cambios o `status`; pasar a `CANCELADA` avisa la suspensión |
+| POST | `/:id/notify` | ídem | Avisa a los comités que aún no recibieron la jornada (idempotente) |
+
+`notifications` = `{ committees, notifications, sent, simulated, failed }`. Título y descripción pasan la aduana ética.
+
+## Comités y avisos (`/api/committees`, `/api/notifications`)
+
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| GET | `/api/committees` | epidemiólogo (contactos enmascarados) / admin (completos) | Comités de salud |
+| POST · PATCH · DELETE | `/api/committees[/:id]` | admin | `{ name, parishes[], contacts: [{ channel: TELEGRAM\|EMAIL\|WEBHOOK\|REGISTRO, target, label? }], subscriptions[], isActive }` |
+| GET | `/api/notifications` | epidemiólogo / admin | Bandeja de salida (`status`, `kind`, `limit`) + `delivery` y `totals` |
+| POST | `/api/notifications/broadcast` | epidemiólogo / admin | `{ parishes[], title, message }` — aviso libre (aduana ética) |
+| POST | `/api/notifications/:id/retry` | epidemiólogo / admin | Reintenta un aviso `FALLIDO` |
+
+Webhooks salientes: `POST` JSON `{ kind, event, refId, parishes, title, message, sentAt }` con cabecera `X-Coro-Signature: sha256=<HMAC(WEBHOOK_SECRET, body)>`.
+
+## Servidor MCP `coro-salud`
+
+Ver `backend/microservices/mcp-connector/README.md` (10 herramientas + recurso `coro://reglas-seguridad`).
+
 ## Tiempo real (Socket.IO, `path: /socket.io`)
 
 | Namespace | Evento | Cuándo | Payload |
@@ -125,5 +153,7 @@ o `200 { accepted: false, emergency: true, message }` si el texto contiene bande
 | `/` | `epidemic:alert:updated` | crece o cambia de estado | igual |
 | `/` | `supply:updated` | cambia un inventario | `{ ambulatoryId, supplyId, status, quantity, reportedAt }` |
 | `/` | `ambulatory:updated` | cambian las guardias | `{ id, openNow, activeGuards }` |
+| `/` | `campaign:updated` | se crea o cambia una jornada | `{ id, status }` |
+| `/` | `notifications:dispatched` | el conector envió avisos | `{ kind, event, refId, committees, notifications, sent, simulated, failed }` |
 | `/radar` | `epidemiological-alert` | compatibilidad con el frontend/móvil anteriores | alerta + `count, windowHours, similarityThreshold, issuedAt` |
 | `/radar` | `radar-status` | al conectar | `{ connected, clients, timestamp }` |

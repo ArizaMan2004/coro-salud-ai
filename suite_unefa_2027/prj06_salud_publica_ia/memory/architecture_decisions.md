@@ -51,6 +51,14 @@
 - **Sesión:** JWT en `sessionStorage`, interceptor que añade el token y guard para `/gestion`.
 - **Backend:** `GET /api/ambulatories/:id` ahora incluye `guards` vigentes y futuras, porque la consola reemplaza la lista completa y sin ellas se perderían las guardias programadas.
 
+## 2026-12-16 — Conector MCP y avisos a comités (Prompt 3.1)
+
+- **Decisión:** dos piezas. (1) El backend emite avisos automáticos a los comités de salud por parroquia (alerta nueva o escalada, jornada programada o suspendida) mediante una bandeja de salida idempotente (`notifications`) y adaptadores de canal (Telegram, correo con nodemailer, webhook con firma HMAC). (2) Un servidor MCP `coro-salud` (`@modelcontextprotocol/sdk`, stdio) con 10 herramientas que operan la API con una cuenta de servicio.
+- **Por qué por la API y no directo a MongoDB:** así el asistente queda sujeto a Zod, roles y la aduana ética.
+- **Modo simulado por defecto:** el sistema funciona sin credenciales externas (regla 5 de MCP_External_Connectors); los avisos quedan registrados como `SIMULADO`.
+- **Nuevas colecciones:** `committees`, `campaigns`, `notifications` (TTL 180 días).
+- **Configuración:** OpenCode en `.opencode/opencode.json` con credenciales por `{env:...}`; nunca en el repositorio.
+
 ## Pendientes
 
 - Adaptar la app Kotlin a las rutas nuevas.

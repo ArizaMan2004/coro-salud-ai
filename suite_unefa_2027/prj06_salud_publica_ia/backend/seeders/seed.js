@@ -15,6 +15,9 @@ import { indexProtocol } from '../api/ai/rag/protocols.service.js';
 import { User } from '../api/users/user.model.js';
 import { AMBULATORIES, SUPPLIES } from './data/ambulatories.js';
 import { PROTOCOLS } from './data/protocols.js';
+import { Committee } from '../api/committees/committee.model.js';
+import { Campaign } from '../api/campaigns/campaign.model.js';
+import { CAMPAIGNS, COMMITTEES } from './data/committees.js';
 
 const VET_OFFSET_MS = 4 * 3600 * 1000; // Venezuela UTC-4
 
@@ -91,6 +94,33 @@ export async function seed({ silent = true } = {}) {
     indexed += 1;
   }
 
+  // Comités de salud (demo, canal REGISTRO)
+  for (const c of COMMITTEES) {
+    await Committee.findOneAndUpdate({ name: c.name }, { $set: { ...c, isActive: true, isDemoData: true } }, { upsert: true, runValidators: true });
+  }
+
+  // Jornadas de demostración en los próximos días (se recrean si ya pasaron)
+  const localNow = new Date(now.getTime() - VET_OFFSET_MS);
+  const todayLocal = new Date(Date.UTC(localNow.getUTCFullYear(), localNow.getUTCMonth(), localNow.getUTCDate()));
+  for (const j of CAMPAIGNS) {
+    const day = new Date(todayLocal.getTime() + j.inDays * 86400000);
+    const { center, inDays, from, to, ...data } = j;
+    await Campaign.findOneAndUpdate(
+      { title: j.title, isDemoData: true },
+      {
+        $set: {
+          ...data,
+          ambulatoryId: centersByCode.get(center)?._id,
+          startsAt: localDate(day, from),
+          endsAt: localDate(day, to),
+          status: 'PROGRAMADA',
+          isDemoData: true,
+        },
+      },
+      { upsert: true, runValidators: true },
+    );
+  }
+
   // Administrador inicial
   let adminPassword = null;
   if (!(await User.exists({ role: 'admin' }))) {
@@ -106,6 +136,8 @@ export async function seed({ silent = true } = {}) {
   }
 
   const summary = {
+    committees: await Committee.countDocuments(),
+    campaigns: await Campaign.countDocuments(),
     ambulatories: await Ambulatory.countDocuments(),
     supplies: await Supply.countDocuments(),
     stocks: await SupplyStock.countDocuments(),

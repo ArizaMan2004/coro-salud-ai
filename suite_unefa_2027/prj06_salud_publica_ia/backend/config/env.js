@@ -45,6 +45,15 @@ const EnvSchema = z.object({
   RADAR_RADIUS_METERS: z.coerce.number().int().positive().default(500),
   RADAR_WINDOW_HOURS: z.coerce.number().int().positive().default(24),
 
+  // Conector de avisos (MCP / canales externos). "simulado": registra sin enviar.
+  NOTIFY_DELIVERY: z.enum(['simulado', 'real']).default('simulado'),
+  PUBLIC_BASE_URL: z.string().url().default('https://coro-salud-ia.atd-latam.com'),
+  TELEGRAM_BOT_TOKEN: z.string().min(20).optional(),
+  SMTP_URL: z.string().optional(),
+  SMTP_FROM: z.string().default('Coro Salud Pública IA <avisos@coro-salud-ia.atd-latam.com>'),
+  WEBHOOK_SECRET: z.string().min(16).optional(),
+  NOTIFY_TIMEOUT_MS: z.coerce.number().int().positive().default(8000),
+
   SEED_ADMIN_EMAIL: z.string().email().default('admin@coro-salud.local'),
   SEED_ADMIN_PASSWORD: z.string().min(8).optional(),
 });

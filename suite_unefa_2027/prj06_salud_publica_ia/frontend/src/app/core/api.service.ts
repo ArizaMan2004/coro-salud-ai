@@ -26,6 +26,17 @@ import type {
   StockItem,
   Supply,
   User,
+  Campaign,
+  CampaignInput,
+  CampaignStatus,
+  Committee,
+  CommitteeContact,
+  DispatchSummary,
+  NotificationKind,
+  NotificationsResponse,
+  NotificationStatus,
+  NotificationItem,
+  Parish,
 } from './api.models';
 
 const BASE = '/api';
@@ -119,6 +130,52 @@ export class ApiService {
 
   updateAlertStatus(id: string, status: AlertStatus, note?: string): Observable<EpidemicAlert> {
     return this.http.patch<ApiOk<EpidemicAlert>>(`${BASE}/epidemic-alerts/${id}`, { status, note }).pipe(unwrap());
+  }
+
+  /* Jornadas */
+  campaigns(filters: { parish?: Parish | ''; includePast?: boolean; limit?: number } = {}): Observable<Campaign[]> {
+    return this.http.get<ApiOk<Campaign[]>>(`${BASE}/campaigns`, { params: toParams(filters) }).pipe(unwrap());
+  }
+
+  createCampaign(body: CampaignInput) {
+    return this.http
+      .post<ApiOk<{ campaign: Campaign; notifications: DispatchSummary | null }>>(`${BASE}/campaigns`, body)
+      .pipe(unwrap());
+  }
+
+  updateCampaignStatus(id: string, status: CampaignStatus) {
+    return this.http
+      .patch<ApiOk<{ campaign: Campaign; notifications: DispatchSummary | null }>>(`${BASE}/campaigns/${id}`, { status })
+      .pipe(unwrap());
+  }
+
+  notifyCampaign(id: string) {
+    return this.http.post<ApiOk<{ notifications: DispatchSummary }>>(`${BASE}/campaigns/${id}/notify`, {}).pipe(unwrap());
+  }
+
+  /* Comités y avisos */
+  committees(): Observable<Committee[]> {
+    return this.http.get<ApiOk<Committee[]>>(`${BASE}/committees`).pipe(unwrap());
+  }
+
+  createCommittee(body: { name: string; parishes: Parish[]; contacts: CommitteeContact[]; subscriptions: NotificationKind[] }) {
+    return this.http.post<ApiOk<Committee>>(`${BASE}/committees`, body).pipe(unwrap());
+  }
+
+  setCommitteeActive(id: string, isActive: boolean) {
+    return this.http.patch<ApiOk<Committee>>(`${BASE}/committees/${id}`, { isActive }).pipe(unwrap());
+  }
+
+  notifications(filters: { status?: NotificationStatus | ''; kind?: NotificationKind | ''; limit?: number } = {}) {
+    return this.http.get<NotificationsResponse>(`${BASE}/notifications`, { params: toParams(filters) });
+  }
+
+  broadcast(body: { parishes: Parish[]; title: string; message: string }) {
+    return this.http.post<ApiOk<DispatchSummary>>(`${BASE}/notifications/broadcast`, body).pipe(unwrap());
+  }
+
+  retryNotification(id: string) {
+    return this.http.post<ApiOk<NotificationItem>>(`${BASE}/notifications/${id}/retry`, {}).pipe(unwrap());
   }
 
   /* Sesión */

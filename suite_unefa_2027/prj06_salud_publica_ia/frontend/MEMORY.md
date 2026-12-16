@@ -8,6 +8,9 @@
 - Probado en navegador: orientador (normal y emergencia, escritorio y móvil), mapa, insumos, radar en vivo
   (alerta automática al 5.º reporte), login y consola (guardias, inventario, alertas, protocolos).
 
+- Consola: pestañas "Jornadas" y "Comités y avisos" (bandeja, aviso manual, registro de comités); radar con próximas jornadas.
+- Fechas de formularios en hora de Venezuela (UTC−4) sin depender del dispositivo.
+
 ## Pendientes
 
 - Pruebas unitarias / e2e de componentes.

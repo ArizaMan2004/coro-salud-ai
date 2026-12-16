@@ -52,3 +52,9 @@
 
 - **Síntoma:** "no deben suspender ni modificar un tratamiento" era bloqueado como `SUSPENDER_TRATAMIENTO`.
 - **Solución:** *lookbehind* que ignora el verbo cuando va precedido de "no debe(n)" o "ni".
+
+## 2026-12-16 — Hora de las jornadas desplazada según el dispositivo
+
+- **Síntoma:** una jornada cargada a las 08:00 se mostraba a las 09:00.
+- **Causa:** los campos `datetime-local` se interpretaban en la zona horaria del navegador (UTC−5 en la máquina de pruebas) y se mostraban en hora de Venezuela (UTC−4).
+- **Solución:** `vetInputToIso` / `isoToVetInput` (frontend `core/labels.ts`) interpretan y muestran siempre en UTC−4, en jornadas y guardias.

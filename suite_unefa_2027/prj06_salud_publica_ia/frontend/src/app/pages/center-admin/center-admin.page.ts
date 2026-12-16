@@ -9,14 +9,16 @@ import { ROLE_LABEL } from '../../core/labels';
 import { CenterEditorComponent } from './center-editor.component';
 import { AlertsManagerComponent } from './alerts-manager.component';
 import { ProtocolsManagerComponent } from './protocols-manager.component';
+import { CampaignsManagerComponent } from './campaigns-manager.component';
+import { NoticesManagerComponent } from './notices-manager.component';
 
-type Tab = 'centro' | 'alertas' | 'protocolos';
+type Tab = 'centro' | 'jornadas' | 'alertas' | 'avisos' | 'protocolos';
 
 /** Pantalla 5 — Consola de Actualización de Centros (CenterAdminView). */
 @Component({
   selector: 'coro-center-admin',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, CenterEditorComponent, AlertsManagerComponent, ProtocolsManagerComponent],
+  imports: [FormsModule, CenterEditorComponent, AlertsManagerComponent, ProtocolsManagerComponent, CampaignsManagerComponent, NoticesManagerComponent],
   template: `
     @if (auth.user(); as u) {
       <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
@@ -53,7 +55,9 @@ type Tab = 'centro' | 'alertas' | 'protocolos';
                 <div class="empty-state">Tu usuario no tiene un centro asignado. Pide a un administrador que lo asigne.</div>
               }
             }
+            @case ('jornadas') { <coro-campaigns-manager /> }
             @case ('alertas') { <coro-alerts-manager /> }
+            @case ('avisos') { <coro-notices-manager /> }
             @case ('protocolos') { <coro-protocols-manager /> }
           }
         </div>
@@ -74,8 +78,10 @@ export class CenterAdminPage {
   protected readonly tabs = computed(() => {
     const list: Array<{ id: Tab; label: string }> = [];
     if (this.auth.hasRole('coordinador_ambulatorio', 'admin')) list.push({ id: 'centro', label: 'Guardias e inventario' });
+    list.push({ id: 'jornadas', label: 'Jornadas' });
     if (this.auth.hasRole('epidemiologo', 'admin')) {
       list.push({ id: 'alertas', label: 'Alertas epidemiológicas' });
+      list.push({ id: 'avisos', label: 'Comités y avisos' });
       list.push({ id: 'protocolos', label: 'Protocolos (RAG)' });
     }
     return list;

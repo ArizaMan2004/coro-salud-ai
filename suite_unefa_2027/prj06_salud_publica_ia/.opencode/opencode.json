@@ -4,5 +4,20 @@
     "AGENTS.md",
     "context/system_context.md",
     "context/business_rules.md"
-  ]
+  ],
+  "mcp": {
+    "coro-salud": {
+      "type": "local",
+      "command": [
+        "node",
+        "backend/microservices/mcp-connector/server.js"
+      ],
+      "enabled": true,
+      "environment": {
+        "CORO_API_URL": "http://localhost:18519",
+        "CORO_MCP_EMAIL": "{env:CORO_MCP_EMAIL}",
+        "CORO_MCP_PASSWORD": "{env:CORO_MCP_PASSWORD}"
+      }
+    }
+  }
 }

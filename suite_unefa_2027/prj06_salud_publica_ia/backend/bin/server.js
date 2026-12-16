@@ -19,6 +19,9 @@ import usersRoutes from '../api/users/users.routes.js';
 import ambulatoriesRoutes from '../api/ambulatories/ambulatories.routes.js';
 import aiRoutes from '../api/ai/ai.routes.js';
 import epidemicAlertsRoutes from '../api/epidemic-alerts/epidemic-alerts.routes.js';
+import campaignsRoutes from '../api/campaigns/campaigns.routes.js';
+import committeesRoutes from '../api/committees/committees.routes.js';
+import notificationsRoutes from '../api/notifications/notifications.routes.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -73,6 +76,7 @@ class WebServer {
         service: env.APP_NAME,
         database: dbUp ? 'conectada' : 'desconectada',
         llmProvider: env.LLM_PROVIDER,
+        notifyDelivery: env.NOTIFY_DELIVERY,
         uptimeSeconds: Math.round(process.uptime()),
         timestamp: new Date().toISOString(),
       });
@@ -83,6 +87,9 @@ class WebServer {
     this.app.use('/api/ambulatories', ambulatoriesRoutes);
     this.app.use('/api/ai', aiRoutes);
     this.app.use('/api/epidemic-alerts', epidemicAlertsRoutes);
+    this.app.use('/api/campaigns', campaignsRoutes);
+    this.app.use('/api/committees', committeesRoutes);
+    this.app.use('/api/notifications', notificationsRoutes);
     this.app.use('/api', apiNotFound);
   }
 

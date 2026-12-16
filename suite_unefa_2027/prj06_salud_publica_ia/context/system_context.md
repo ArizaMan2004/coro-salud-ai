@@ -239,7 +239,8 @@ Colección: `health_campaigns`
 | `location` | GeoJSON Point | Opcional. |
 | `startsAt` / `endsAt` | Date | |
 | `relatedAlertId` | ObjectId → `EpidemicAlert` | Si la jornada responde a un brote. |
-| `notifiedAt` | Date | Cuándo el conector MCP envió el aviso. |
+| `notifiedAt` | Date | Cuándo el conector avisó a los comités. |
+| `targetGroup` | String | A quién va dirigida (opcional). |
 | `status` | Enum | `PROGRAMADA`, `EN_CURSO`, `FINALIZADA`, `CANCELADA`. |
 
 ### 4.8 `User` — Personal autorizado
@@ -462,7 +463,7 @@ Tipografía: **Inter** (alternativa Roboto). H1 19 pt bold · H2 13 pt semibold 
 1. **Embeddings semánticos**: hoy se usan embeddings locales deterministas (sin internet). Si se adopta un modelo semántico, re-indexar y recalibrar umbrales. El LLM es opcional (`LLM_PROVIDER=anthropic`).
 2. **Directorio real de centros** de Coro y La Vela (nombres, coordenadas verificadas, servicios).
 3. **Protocolos MPPS** concretos a indexar en la primera carga.
-4. **Canal del conector MCP** (Telegram, correo o WhatsApp) para los comités de salud.
+4. ~~Canal del conector MCP~~ → **Resuelto (2026-12-16):** Telegram, correo y webhook firmado por comité, con modo simulado por defecto. WhatsApp queda pendiente (requiere cuenta empresarial).
 5. **Contenido del QR** de entrega de insumos (qué datos lleva y cómo se firma).
 
 ---

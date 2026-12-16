@@ -44,3 +44,13 @@ Detalle completo en `system_context.md` §6–§7. Implementación en `backend/a
 - Ciudadanos sin cuenta; no se guarda IP ni identificador de dispositivo.
 - El texto del orientador y de los reportes **no se persiste**. De los reportes solo quedan conceptos clínicos, vector, categoría y ubicación redondeada (~100 m), con TTL de 7 días.
 - `dispatch_logs` guarda solo metadatos (intención, agentes, latencia, bloqueos) con TTL de 90 días.
+
+## 6. Avisos a comités de salud (conector MCP, OE5)
+
+- **Automáticos:** alerta nueva del radar (`ALERTA_CREADA`), alerta que escala a ALTA (`ALERTA_ESCALADA`), jornada programada (`JORNADA_PROGRAMADA`) y suspendida (`JORNADA_CANCELADA`).
+- **Destinatarios:** comités activos que cubren alguna parroquia afectada y están suscritos a ese tipo de aviso.
+- **Idempotencia:** un evento no se envía dos veces al mismo contacto de un comité.
+- **Contenido:** solo datos agregados (categoría, parroquia, conteos, fechas, recomendaciones). Nunca textos de ciudadanos. Los avisos manuales y las descripciones de jornadas pasan la aduana ética.
+- **Entrega:** `NOTIFY_DELIVERY=simulado` (por defecto) registra sin enviar; `real` usa Telegram, correo o webhook firmado. Un canal sin configurar deja el aviso `FALLIDO` y reintentable.
+- **Permisos:** comités los gestiona administración (epidemiología los ve enmascarados); jornadas: epidemiología, administración y coordinadores (solo su centro).
+- **Horarios:** los formularios interpretan fechas y horas en hora de Venezuela (UTC−4).

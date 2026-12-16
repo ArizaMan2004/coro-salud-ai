@@ -5,8 +5,8 @@ import { merge } from 'rxjs';
 import { ApiService, humanError } from '../../core/api.service';
 import { LocationService } from '../../core/location.service';
 import { RealtimeService } from '../../core/realtime.service';
-import type { AgeRange, Ambulatory, EpidemicAlert, Parish, RadarStats, ReportResponse, SymptomCategory } from '../../core/api.models';
-import { ALERT_STATUS_LABEL, PARISH_LABEL, SYMPTOM_LABEL, entries, formatDateTime, timeAgo } from '../../core/labels';
+import type { AgeRange, Ambulatory, Campaign, EpidemicAlert, Parish, RadarStats, ReportResponse, SymptomCategory } from '../../core/api.models';
+import { ALERT_STATUS_LABEL, CAMPAIGN_TYPE_LABEL, PARISH_LABEL, SYMPTOM_LABEL, entries, formatDateTime, formatTime, timeAgo } from '../../core/labels';
 import { CoroMapComponent } from '../../shared/coro-map.component';
 import { LocationBarComponent } from '../../shared/location-bar.component';
 
@@ -101,6 +101,22 @@ import { LocationBarComponent } from '../../shared/location-bar.component';
           </div>
         </section>
 
+        <section class="card border-0 rounded-4 mb-3">
+          <div class="card-body p-3">
+            <h2 class="h6 fw-bold">Próximas jornadas preventivas</h2>
+            @for (c of campaigns(); track c.id) {
+              <div class="border-bottom py-2 small">
+                <span class="badge badge-soft-blue me-1">{{ campaignType[c.type] }}</span>
+                <strong>{{ c.title }}</strong>
+                <div class="text-secondary">{{ when(c.startsAt) }}–{{ time(c.endsAt) }} · {{ c.ambulatory?.name ?? c.place }}</div>
+                <div class="text-secondary">{{ parishText(c.parishes) }}@if (c.targetGroup) { · {{ c.targetGroup }} }</div>
+              </div>
+            } @empty {
+              <p class="small text-secondary mb-0">No hay jornadas programadas por ahora.</p>
+            }
+          </div>
+        </section>
+
         <section class="card border-0 rounded-4">
           <div class="card-body p-3">
             <h2 class="h6 fw-bold mb-1">Reportar síntomas en mi comunidad</h2>
@@ -158,6 +174,9 @@ export class EpidemicRadarPage {
   protected readonly count = signal(1);
   protected readonly sending = signal(false);
   protected readonly reportResult = signal<ReportResponse | null>(null);
+  protected readonly campaigns = signal<Campaign[]>([]);
+  protected readonly campaignType = CAMPAIGN_TYPE_LABEL;
+  protected readonly time = formatTime;
 
   protected readonly symptomLabel = SYMPTOM_LABEL;
   protected readonly parishLabel = PARISH_LABEL;
@@ -204,7 +223,19 @@ export class EpidemicRadarPage {
         setTimeout(() => this.flashId.set(null), 4000);
         this.loadStats();
       });
+
+    this.loadCampaigns();
+    this.realtime.campaignUpdated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.loadCampaigns());
   }
+
+  private loadCampaigns(): void {
+    this.api
+      .campaigns({ limit: 5 })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (c) => this.campaigns.set(c) });
+  }
+
+  protected parishText = (list: Parish[]) => list.map((p) => PARISH_LABEL[p]).join(', ');
 
   protected concepts = (list: string[]) => list.map((c) => c.replace(/_/g, ' ')).join(', ');
 
@@ -226,7 +257,7 @@ export class EpidemicRadarPage {
         error: (err) => {
           this.sending.set(false);
           const e = humanError(err);
-          this.reportResult.set({ accepted: false, emergency: false, message: `${e.message} ${e.suggestion ?? e.details?.join(' ') ?? ''}`, disclaimer: '' });
+          this.reportResult.set({ accepted: false, emergency: false, message: `${e.message} ${e.suggestion ?? e.details?.join(' · ') ?? ''}`, disclaimer: '' });
         },
       });
   }

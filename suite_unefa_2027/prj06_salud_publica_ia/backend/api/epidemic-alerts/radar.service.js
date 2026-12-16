@@ -10,6 +10,7 @@ import { normalize } from '../../helpers/text.js';
 import { classifySymptoms, extractConcepts } from '../ai/rag/concepts.js';
 import { EMBEDDING_MODEL, cosineSimilarity, embed } from '../ai/rag/embedder.js';
 import { DISCLAIMER } from '../ai/config/ethics.js';
+import { notifyAlert } from '../notifications/notifier.service.js';
 
 export const radarRule = () => ({
   minReports: env.RADAR_MIN_REPORTS,
@@ -81,7 +82,7 @@ const mostFrequent = (lists, max = 5) => {
  * Guarda un reporte y evalúa el radar. Devuelve { report, alert, created, clusterSize }.
  * Emite `epidemic:alert` (nueva) o `epidemic:alert:updated` por Socket.IO.
  */
-export async function submitReport(input, { io, now = new Date() } = {}) {
+export async function submitReport(input, { io, now = new Date(), awaitNotifications = false } = {}) {
   const rule = radarRule();
   const report = await CommunityReport.create({ ...(await buildReport(input)), createdAt: now });
 
@@ -111,6 +112,7 @@ export async function submitReport(input, { io, now = new Date() } = {}) {
     centroid: { $nearSphere: { $geometry: report.location, $maxDistance: rule.radiusMeters } },
   });
   const created = !alert;
+  const previousSeverity = alert?.severity;
 
   const ids = new Set([...(alert?.reportIds ?? []).map(String), ...members.map((m) => String(m._id))]);
   const all = await CommunityReport.find({ _id: { $in: [...ids] } }).lean();
@@ -152,6 +154,14 @@ export async function submitReport(input, { io, now = new Date() } = {}) {
       similarityThreshold: rule.minSimilarity,
       issuedAt: payload.updatedAt,
     });
+  }
+  // Conector de avisos: comités de la parroquia (no bloquea la respuesta al ciudadano).
+  const escalated = !created && previousSeverity === 'PREVENTIVA' && alert.severity === 'ALTA';
+  if (created || escalated) {
+    const pending = notifyAlert(alert, { event: created ? 'ALERTA_CREADA' : 'ALERTA_ESCALADA', io }).catch((err) =>
+      console.error('[avisos] no se pudo notificar la alerta:', err?.message),
+    );
+    if (awaitNotifications) await pending;
   }
   return { report, alert, created, clusterSize: reportCount };
 }

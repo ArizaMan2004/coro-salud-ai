@@ -326,3 +326,92 @@ export interface GuardInput {
   status: GuardStatus;
   notes?: string;
 }
+
+/* ───────── Jornadas y conector de avisos ───────── */
+
+export type CampaignType = 'VACUNACION' | 'CONTROL_PRENATAL' | 'FUMIGACION' | 'DESPARASITACION' | 'OTRA';
+export type CampaignStatus = 'PROGRAMADA' | 'EN_CURSO' | 'FINALIZADA' | 'CANCELADA';
+
+export interface Campaign {
+  id: string;
+  type: CampaignType;
+  title: string;
+  description?: string;
+  ambulatory: { id: string; name: string } | null;
+  place?: string;
+  parishes: Parish[];
+  startsAt: string;
+  endsAt: string;
+  targetGroup?: string;
+  status: CampaignStatus;
+  notifiedAt: string | null;
+  relatedAlertId: string | null;
+  isDemoData: boolean;
+}
+
+export interface CampaignInput {
+  type: CampaignType;
+  title: string;
+  description?: string;
+  ambulatoryId?: string;
+  place?: string;
+  parishes: Parish[];
+  startsAt: string;
+  endsAt: string;
+  targetGroup?: string;
+  notify?: boolean;
+}
+
+export interface DispatchSummary {
+  committees: number;
+  notifications: number;
+  sent: number;
+  simulated: number;
+  failed: number;
+}
+
+export type Channel = 'TELEGRAM' | 'EMAIL' | 'WEBHOOK' | 'REGISTRO';
+export type NotificationKind = 'ALERTA' | 'JORNADA' | 'AVISO';
+export type NotificationStatus = 'PENDIENTE' | 'ENVIADO' | 'SIMULADO' | 'FALLIDO';
+
+export interface CommitteeContact {
+  channel: Channel;
+  target: string;
+  label?: string;
+}
+
+export interface Committee {
+  id: string;
+  name: string;
+  parishes: Parish[];
+  subscriptions: NotificationKind[];
+  isActive: boolean;
+  isDemoData: boolean;
+  contacts: CommitteeContact[];
+}
+
+export interface NotificationItem {
+  id: string;
+  kind: NotificationKind;
+  event: string;
+  refId: string | null;
+  committeeId: string;
+  committeeName: string;
+  parishes: Parish[];
+  channel: Channel;
+  target: string;
+  title: string;
+  message: string;
+  status: NotificationStatus;
+  attempts: number;
+  lastError?: string;
+  sentAt?: string;
+  createdAt: string;
+}
+
+export interface NotificationsResponse {
+  ok: true;
+  delivery: 'simulado' | 'real';
+  totals: Partial<Record<NotificationStatus, number>>;
+  data: NotificationItem[];
+}

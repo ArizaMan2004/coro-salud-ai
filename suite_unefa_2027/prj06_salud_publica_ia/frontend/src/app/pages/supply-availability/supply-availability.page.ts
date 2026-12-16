@@ -190,7 +190,7 @@ export class SupplyAvailabilityPage {
         },
         error: (err) => {
           const e = humanError(err);
-          this.error.set(e.details?.join(' ') ?? e.message);
+          this.error.set(e.details?.join(' · ') ?? e.message);
           this.loading.set(false);
         },
       });

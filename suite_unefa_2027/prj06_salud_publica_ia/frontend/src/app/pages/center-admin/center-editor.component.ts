@@ -5,7 +5,7 @@ import { forkJoin } from 'rxjs';
 import { ApiService, humanError } from '../../core/api.service';
 import { ToastService } from '../../core/toast.service';
 import type { AmbulatoryDetail, GuardInput, GuardStatus, Specialty, Supply } from '../../core/api.models';
-import { SPECIALTY_LABEL, STOCK_BADGE, STOCK_LABEL, entries, timeAgo } from '../../core/labels';
+import { SPECIALTY_LABEL, STOCK_BADGE, STOCK_LABEL, entries, isoToVetInput as toLocalInput, timeAgo, vetInputToIso } from '../../core/labels';
 
 interface GuardRow {
   key: number;
@@ -21,13 +21,6 @@ interface StockRow {
   quantity: number;
   threshold: number;
   original: { quantity: number | null; threshold: number | null };
-}
-
-/** "2026-12-16T08:00" en hora local del navegador ↔ ISO. */
-function toLocalInput(iso: string): string {
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 /** Editor de guardias e inventario de un centro (Pantalla 5). */
@@ -57,7 +50,7 @@ function toLocalInput(iso: string): string {
         } @else {
           <div class="table-responsive">
             <table class="table table-sm align-middle">
-              <thead><tr><th>Especialidad</th><th>Inicio</th><th>Fin</th><th>Estado</th><th>Nota</th><th></th></tr></thead>
+              <thead><tr><th>Especialidad</th><th>Inicio (hora VE)</th><th>Fin</th><th>Estado</th><th>Nota</th><th></th></tr></thead>
               <tbody>
                 @for (g of guardRows(); track g.key) {
                   <tr>
@@ -142,7 +135,7 @@ export class CenterEditorComponent {
   protected readonly guardProblem = computed(() => {
     for (const [i, g] of this.guardRows().entries()) {
       if (!g.start || !g.end) return `La guardia ${i + 1} necesita inicio y fin.`;
-      const ms = new Date(g.end).getTime() - new Date(g.start).getTime();
+      const ms = new Date(vetInputToIso(g.end)).getTime() - new Date(vetInputToIso(g.start)).getTime();
       if (ms <= 0) return `La guardia ${i + 1} debe terminar después de empezar.`;
       if (ms > 72 * 3600 * 1000) return `La guardia ${i + 1} no puede durar más de 72 horas.`;
     }
@@ -189,8 +182,8 @@ export class CenterEditorComponent {
   protected saveGuards(): void {
     const guards: GuardInput[] = this.guardRows().map((g) => ({
       specialty: g.specialty,
-      startsAt: new Date(g.start).toISOString(),
-      endsAt: new Date(g.end).toISOString(),
+      startsAt: vetInputToIso(g.start),
+      endsAt: vetInputToIso(g.end),
       status: g.status,
       ...(g.notes.trim() && { notes: g.notes.trim() }),
     }));
@@ -207,7 +200,7 @@ export class CenterEditorComponent {
         error: (err) => {
           this.savingGuards.set(false);
           const e = humanError(err);
-          this.toast.error(e.message, e.details?.join(' ') ?? e.suggestion);
+          this.toast.error(e.message, e.details?.join(' · ') ?? e.suggestion);
         },
       });
   }
@@ -227,7 +220,7 @@ export class CenterEditorComponent {
         error: (err) => {
           this.savingStock.set(false);
           const e = humanError(err);
-          this.toast.error(e.message, e.details?.join(' ') ?? e.suggestion);
+          this.toast.error(e.message, e.details?.join(' · ') ?? e.suggestion);
         },
       });
   }

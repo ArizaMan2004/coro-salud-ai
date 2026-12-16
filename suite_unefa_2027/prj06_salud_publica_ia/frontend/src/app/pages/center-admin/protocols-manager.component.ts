@@ -90,7 +90,7 @@ export class ProtocolsManagerComponent {
         error: (err) => {
           this.saving.set(false);
           const e = humanError(err);
-          this.toast.error(e.message, e.details?.join(' ') ?? e.suggestion);
+          this.toast.error(e.message, e.details?.join(' · ') ?? e.suggestion);
         },
       });
   }

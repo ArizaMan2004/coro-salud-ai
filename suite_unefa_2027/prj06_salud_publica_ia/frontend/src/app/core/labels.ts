@@ -145,3 +145,50 @@ export function timeAgo(iso?: string | null): string {
   if (hours < 48) return `hace ${hours} h`;
   return `hace ${Math.round(hours / 24)} días`;
 }
+
+export const CAMPAIGN_TYPE_LABEL: Record<import('./api.models').CampaignType, string> = {
+  VACUNACION: 'Vacunación',
+  CONTROL_PRENATAL: 'Control prenatal',
+  FUMIGACION: 'Fumigación',
+  DESPARASITACION: 'Desparasitación',
+  OTRA: 'Otra jornada',
+};
+
+export const CAMPAIGN_STATUS_LABEL: Record<import('./api.models').CampaignStatus, string> = {
+  PROGRAMADA: 'Programada',
+  EN_CURSO: 'En curso',
+  FINALIZADA: 'Finalizada',
+  CANCELADA: 'Cancelada',
+};
+
+export const CHANNEL_LABEL: Record<import('./api.models').Channel, string> = {
+  TELEGRAM: 'Telegram',
+  EMAIL: 'Correo',
+  WEBHOOK: 'Webhook',
+  REGISTRO: 'Registro interno',
+};
+
+export const NOTIFICATION_STATUS_BADGE: Record<import('./api.models').NotificationStatus, string> = {
+  PENDIENTE: 'badge-soft-amber',
+  ENVIADO: 'badge-soft-green',
+  SIMULADO: 'badge-soft-blue',
+  FALLIDO: 'badge-soft-red',
+};
+
+/** "Se avisó a 2 comités: 1 enviado, 1 simulado, 0 fallidos". */
+export function summaryText(s: import('./api.models').DispatchSummary | null | undefined): string {
+  if (!s) return 'No se avisó a los comités.';
+  if (s.notifications === 0) return s.committees ? 'Los comités ya habían sido avisados.' : 'No hay comités suscritos en esas parroquias.';
+  return `Se avisó a ${s.committees} comité(s): ${s.sent} enviado(s), ${s.simulated} simulado(s), ${s.failed} fallido(s).`;
+}
+
+/**
+ * Los campos datetime-local se interpretan SIEMPRE en hora de Venezuela (UTC−4),
+ * sin importar la zona horaria del dispositivo, porque el sistema opera en Coro.
+ */
+export const vetInputToIso = (value: string) => new Date(`${value}:00-04:00`).toISOString();
+
+export function isoToVetInput(iso: string): string {
+  const d = new Date(new Date(iso).getTime() - 4 * 3600 * 1000);
+  return d.toISOString().slice(0, 16);
+}

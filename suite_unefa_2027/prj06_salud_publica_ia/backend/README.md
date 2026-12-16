@@ -10,11 +10,15 @@ backend/
 │   ├── users/             # usuarios y roles (admin)
 │   ├── ambulatories/      # centros GeoJSON, guardias, catálogo e inventario de insumos
 │   ├── ai/                # /api/ai/dispatch: RedFlag → Router → Workers → aduana Zod; RAG de protocolos
-│   └── epidemic-alerts/   # reportes anónimos, radar (≥5, ≥0.82, 500 m, 24 h) y alertas Socket.IO
+│   ├── epidemic-alerts/   # reportes anónimos, radar (≥5, ≥0.82, 500 m, 24 h) y alertas Socket.IO
+│   ├── campaigns/         # jornadas preventivas (vacunación, prenatal, fumigación…)
+│   ├── committees/        # comités de salud por parroquia y sus canales
+│   └── notifications/     # bandeja de avisos y reparto automático (conector)
 ├── bin/server.js          # clase WebServer (plantilla del kit)
 ├── config/env.js          # variables de entorno validadas con Zod
 ├── databases/             # conexión MongoDB (o MongoDB en memoria)
 ├── helpers/ middlewares/  # errores legibles, validación, geo, auth, rate limit
+├── microservices/         # notifications/ (Telegram, correo, webhook) y mcp-connector/ (servidor MCP)
 ├── seeders/               # datos de demostración (centros, insumos, protocolos)
 ├── tests/                 # node:test + supertest sobre MongoDB en memoria
 ├── server/scripts/        # dev-stack.cmd / start-stack.cmd
@@ -42,7 +46,7 @@ npm run dev
 ## Pruebas
 
 ```powershell
-npm test   # 30 pruebas: ética, banderas rojas, geobúsqueda, RAG, radar, permisos
+npm test   # 50 pruebas: ética, banderas rojas, geobúsqueda, RAG, radar, permisos, avisos y servidor MCP
 ```
 
 ## IA
@@ -54,3 +58,8 @@ npm test   # 30 pruebas: ética, banderas rojas, geobúsqueda, RAG, radar, permi
   Credenciales: `ant auth login` o `ANTHROPIC_API_KEY`.
 
 Contratos completos en `../context/api_contracts.md`.
+
+## Conector MCP y avisos a comités
+
+`npm run mcp` arranca el servidor MCP `coro-salud` (stdio). Configuración, herramientas y canales en
+[`microservices/mcp-connector/README.md`](microservices/mcp-connector/README.md).

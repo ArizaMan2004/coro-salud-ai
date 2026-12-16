@@ -240,7 +240,7 @@ export class HealthGuidePage {
         error: (err) => {
           this.loading.set(false);
           const e = humanError(err);
-          this.push({ role: 'error', text: e.message, suggestion: e.suggestion ?? e.details?.join(' ') });
+          this.push({ role: 'error', text: e.message, suggestion: e.suggestion ?? e.details?.join(' · ') });
         },
       });
   }
