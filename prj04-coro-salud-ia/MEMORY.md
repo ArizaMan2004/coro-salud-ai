@@ -11,7 +11,7 @@
 
 - 2026-12-16: backend Express 5 ESM + Zod + Mongoose (reemplaza la API NestJS anterior).
 - 2026-12-16: se adopta la estructura oficial `prj04-coro-salud-ia` (antes `prj06_salud_publica_ia`, puerto 18519): puerto y base tomados de `suite-unefa-2027/MEMORY.md`.
-- 2026-12-16: `status: Boolean` + `timestamps` en los 12 modelos; los estados de negocio pasan a `guardState`, `stockState`, `campaignState`, `deliveryState`, `alertState`, `documentState`, `notificationState`.
+- 2026-12-16: `status: Boolean` + `timestamps` en los 13 modelos; los estados de negocio pasan a `guardState`, `stockState`, `campaignState`, `deliveryState`, `alertState`, `documentState`, `notificationState`.
 - 2026-12-16: sin borrado físico; los TTL se reemplazan por archivo lógico diario (`cronjobs/retention.cron.js`).
 - 2026-12-16: puntaje RAG híbrido con umbral oficial 0,75 ("Sin datos verificados" por debajo).
 - 2026-12-16: errores `{ ok:false, message, code, suggestion?, details? }`; modo oscuro de alto contraste por defecto.

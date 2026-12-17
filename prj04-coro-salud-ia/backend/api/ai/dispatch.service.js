@@ -162,7 +162,7 @@ async function reportWorker({ message, location, ageRange }, _route, trace, io) 
   if (!location) {
     return {
       intent: 'REPORTAR_SINTOMAS',
-      message: 'Para registrar tu reporte anónimo necesito tu ubicación aproximada (se guarda redondeada a unos 100 metros y se borra a los 7 días). Activa la ubicación y vuelve a enviarlo.',
+      message: 'Para registrar tu reporte anónimo necesito tu ubicación aproximada (se guarda redondeada a unos 100 metros y a los 7 días se archiva sin los detalles). Activa la ubicación y vuelve a enviarlo.',
       needsLocation: true,
     };
   }

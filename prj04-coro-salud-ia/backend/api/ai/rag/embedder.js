@@ -121,5 +121,7 @@ export function cosineSimilarity(a, b) {
     na += a[i] * a[i];
     nb += b[i] * b[i];
   }
-  return na === 0 || nb === 0 ? 0 : dot / (Math.sqrt(na) * Math.sqrt(nb));
+  if (na === 0 || nb === 0) return 0;
+  // Textos idénticos pueden dar 1.0000000000000002 por redondeo: se acota a [-1, 1].
+  return Math.min(1, Math.max(-1, dot / (Math.sqrt(na) * Math.sqrt(nb))));
 }

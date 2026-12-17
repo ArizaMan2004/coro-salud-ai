@@ -15,6 +15,9 @@ Bitácora técnica de la capa. Cada cambio termina con una viñeta fechada.
 - 2026-12-16 · frontend · Campos renombrados según la API (`alertState`, `stockState`, `campaignState`, `deliveryState`, `notificationState`, `guardState`, `status` booleano) y errores `{ message, code }`.
 - 2026-12-16 · frontend · Build de producción verificado (≈120 kB transferidos en la carga inicial) y revisión visual en ambos temas sin errores de consola.
 - 2026-12-16 · frontend · Orientador: el cuadro de texto no se vaciaba al enviar con Enter si el texto llegaba justo antes (el siguiente mensaje se pegaba al anterior); ahora se limpia el elemento y Enter usa el mismo envío del formulario.
+- 2026-12-17 · frontend · Pruebas unitarias con `@angular/build:unit-test` + Vitest + jsdom (`npm test`, `npm run test:coverage`): ApiService y `humanError`, AuthService e interceptor JWT, ThemeService, orientador (Enter limpia el cuadro, sin doble envío, errores legibles), utilidades de hora VE y contraste AA de ambos temas. 46/46.
+- 2026-12-17 · frontend · Fix del modo claro: 17 tokens se referenciaban a sí mismos (`--x: var(--x)`) tras la conversión a tokens; se restauraron sus valores y el teal pasó a #0F766E para cumplir 4,5:1.
+
 
 ## Componentes
 

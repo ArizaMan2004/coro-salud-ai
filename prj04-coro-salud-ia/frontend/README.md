@@ -35,6 +35,7 @@ frontend/src/
 npm install
 npm start        # ng serve en 4200 (proxy /api, /socket.io y /uploads → backend en 18504)
 npm run build    # producción → ../backend/public (lo sirve Express)
+npm test         # pruebas unitarias (Vitest + jsdom); npm run test:coverage para la cobertura
 ```
 
 Para probar todo junto sin MongoDB: `npm run build` aquí y luego, en `../backend`, `npm run dev:memory`

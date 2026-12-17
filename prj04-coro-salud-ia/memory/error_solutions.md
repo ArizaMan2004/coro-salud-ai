@@ -96,3 +96,21 @@
 - **Síntoma:** "¿cuándo vacuno a mi bebé?" respondía "no encontré ese insumo" y "¿cada cuánto voy a control?" respondía "no hay centros abiertos".
 - **Causa:** el RouterAgent mandaba esas preguntas al buscador de insumos o al localizador, y los protocolos eran de dos párrafos.
 - **Solución:** regla de preguntas informativas en `routerAgent.js`, 5 protocolos y pruebas en `tests/vaccination-prenatal.test.js`.
+
+## 2026-12-17 — La alerta del radar fallaba con reportes idénticos
+
+- **Síntoma:** el 5.º reporte con el mismo texto respondía "Algunos datos no cumplen las reglas del sistema" y no se creaba la alerta.
+- **Causa:** el coseno de dos vectores iguales dio 1.0000000000000002 (redondeo de punto flotante) y `EpidemicAlert.avgSimilarity` tiene `max: 1`.
+- **Solución:** `cosineSimilarity` acota el resultado a [-1, 1]; prueba de regresión con cinco reportes idénticos.
+
+## 2026-12-17 — Modo claro con colores inválidos
+
+- **Síntoma:** la prueba de contraste no encontraba tokens del modo claro (p. ej. `--coro-red-hover`).
+- **Causa:** el script que convirtió `styles.css` a tokens reemplazó también los valores del bloque `[data-theme="light"]`, dejando `--coro-x: var(--coro-x)` (valor inválido en CSS).
+- **Solución:** bloque claro reescrito con sus valores; `src/app/theme-contrast.spec.ts` mide el contraste AA de ambos temas sobre el CSS real.
+
+## 2026-12-17 — Servidores de desarrollo que seguían vivos
+
+- **Síntoma:** el puerto 18504 respondía con un servidor de horas antes y uno nuevo se reiniciaba en bucle.
+- **Causa:** en Windows, detener `npm run dev:memory` no siempre detiene su proceso hijo `node`; además `--watch` reiniciaba al ver cambios en `node_modules`.
+- **Solución:** para pruebas de evidencia se arranca `node app.js --memory-db` directamente y se verifica el puerto al terminar.

@@ -85,6 +85,12 @@
 - **Cobertura sin relleno:** "debo", "voy", "estoy"… no aparecen en ningún protocolo y bajaban el puntaje de consultas pertinentes; se excluyen solo del cálculo de cobertura (los vectores guardados no cambian y el radar no se afecta). Consultas ajenas siguen en 0,04–0,22.
 - **Seguridad:** la advertencia de hinchazón repentina va en la misma oración que la de pies hinchados, para que el extractor nunca muestre una sin la otra; y los signos de preeclampsia son bandera roja (emergencia antes del RAG).
 
+## 2026-12-17 — Evidencias de entrega
+
+- **Pruebas del frontend:** constructor oficial `@angular/build:unit-test` con Vitest y jsdom (sin navegador), en lugar de Karma. La prueba de contraste lee `src/styles.css` y mide WCAG sobre los tokens reales de ambos temas.
+- **Postman:** la colección se genera desde un script versionado (`build-collection.mjs`) para regenerarla cuando cambie la API; se ejecuta en orden con Newman y no guarda credenciales (entorno con `adminPassword` vacío).
+- **Documentos del P1:** fuentes Markdown en `infra-docs/00-global/entregables/` (documento principal, estudio, requerimientos y casos de uso, arquitectura y modelo de datos, planificación y riesgos); los PDF se generan aparte y no se versionan.
+
 ## Pendientes
 
 - Lectura de protocolos PDF; protocolos y directorio oficiales del MPPS.

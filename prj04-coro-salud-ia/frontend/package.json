@@ -7,7 +7,9 @@
     "start": "ng serve --host 0.0.0.0",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "postbuild": "node -e \"require('fs').writeFileSync('../backend/public/.keep','')\""
+    "postbuild": "node -e \"require('fs').writeFileSync('../backend/public/.keep','')\"",
+    "test": "ng test --watch=false",
+    "test:coverage": "ng test --watch=false --coverage"
   },
   "dependencies": {
     "@angular/common": "~22.3.3",
@@ -29,6 +31,9 @@
     "@angular/compiler-cli": "~22.3.3",
     "@types/leaflet": "^1.9.23",
     "@types/qrcode": "^1.5.6",
-    "typescript": "~6.0.3"
+    "@vitest/coverage-v8": "^4.1.12",
+    "jsdom": "^31.3.0",
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.12"
   }
 }

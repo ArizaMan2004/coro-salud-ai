@@ -8,7 +8,8 @@ description: Pruebas y despliegue del proyecto Coro Salud IA (prj04, puerto 1850
 ## Pruebas
 
 ```powershell
-npm --prefix backend test                  # node:test + supertest + MongoDB en memoria (70 pruebas)
+npm --prefix backend test                  # node:test + supertest + MongoDB en memoria (72 pruebas)
+npm --prefix frontend test                 # Vitest + jsdom (46 pruebas, incluye contraste AA)
 npm --prefix frontend run build            # compila Angular hacia backend/public
 node infra-docs/02-deploy-local/validar-prj04.mjs   # estructura, puerto, base y políticas oficiales
 cd mobile; .\gradlew.bat testDebugUnitTest assembleDebug   # JDK 17

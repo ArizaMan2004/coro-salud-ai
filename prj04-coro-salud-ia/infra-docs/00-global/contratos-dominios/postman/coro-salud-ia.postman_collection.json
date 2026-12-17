@@ -1,0 +1,2362 @@
+{
+  "info": {
+    "name": "Coro Salud IA · API (prj04, puerto 18504)",
+    "description": "API REST de Coro Salud IA (Node 26 ESM + Express 5 + Zod + Mongoose). Ejecuta la colección en orden: el login guarda el token y cada carpeta reutiliza los identificadores creados. Errores con el formato oficial { ok:false, message, code, suggestion?, details? }. Contratos: infra-docs/00-global/contratos-dominios/API-CONTRATOS.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Fechas relativas para guardias y jornadas (siempre en el futuro).",
+          "const h = 3600 * 1000;",
+          "const base = Date.now() + 24 * h;",
+          "pm.collectionVariables.set('guardStart', new Date(base).toISOString());",
+          "pm.collectionVariables.set('guardEnd', new Date(base + 12 * h).toISOString());",
+          "pm.collectionVariables.set('tooLongEnd', new Date(base + 80 * h).toISOString());",
+          "pm.collectionVariables.set('campaignStart', new Date(base + 48 * h).toISOString());",
+          "pm.collectionVariables.set('campaignEnd', new Date(base + 56 * h).toISOString());",
+          "if (!pm.collectionVariables.get('runId')) pm.collectionVariables.set('runId', Date.now().toString(36));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "ambulatoryId",
+      "value": ""
+    },
+    {
+      "key": "supplyId",
+      "value": ""
+    },
+    {
+      "key": "protocolId",
+      "value": ""
+    },
+    {
+      "key": "alertId",
+      "value": ""
+    },
+    {
+      "key": "campaignId",
+      "value": ""
+    },
+    {
+      "key": "committeeId",
+      "value": ""
+    },
+    {
+      "key": "deliveryCode",
+      "value": ""
+    },
+    {
+      "key": "deliveryId",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "runId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "00 · Salud",
+      "item": [
+        {
+          "name": "Health: servicio, puerto y base",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('puerto 18504 y base oficial', () => { const b = pm.response.json(); pm.expect(b.port).to.eql(18504); pm.expect(b.database.name).to.eql('db_prj04_coro_salud'); pm.expect(b.database.connected).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ruta inexistente → 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/no-existe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "no-existe"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error oficial { message, code: RUTA_NO_ENCONTRADA }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(false); pm.expect(b.message).to.be.a('string'); pm.expect(b.code).to.eql('RUTA_NO_ENCONTRADA'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 · Autenticación",
+      "item": [
+        {
+          "name": "Login con datos inválidos → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"no-es-correo\",\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error oficial { message, code: SOLICITUD_INVALIDA }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(false); pm.expect(b.message).to.be.a('string'); pm.expect(b.code).to.eql('SOLICITUD_INVALIDA'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login con contraseña incorrecta → 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"clave-incorrecta-123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 401', () => pm.response.to.have.status(401));",
+                  "pm.test('mensaje legible', () => pm.expect(pm.response.json().message).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login admin (guarda token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('formato { ok:true, data }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(true); pm.expect(b).to.have.property('data'); });",
+                  "const d = pm.response.json().data; pm.test('devuelve token JWT', () => pm.expect(d.token.split('.').length).to.eql(3));",
+                  "pm.collectionVariables.set('token', d.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sesión actual",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('rol admin', () => pm.expect(pm.response.json().data.role).to.eql('admin'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sin token → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 · Red ambulatoria e insumos",
+      "item": [
+        {
+          "name": "Centros cercanos a Coro",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ambulatories?lat=11.408&lng=-69.676&maxDistance=10000&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ambulatories"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "11.408"
+                },
+                {
+                  "key": "lng",
+                  "value": "-69.676"
+                },
+                {
+                  "key": "maxDistance",
+                  "value": "10000"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('formato { ok:true, data }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(true); pm.expect(b).to.have.property('data'); });",
+                  "const l = pm.response.json().data; pm.test('hay centros', () => pm.expect(l.length).to.be.above(0));",
+                  "pm.collectionVariables.set('ambulatoryId', l[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Centros abiertos más cercanos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ambulatories/nearest?lat=11.408&lng=-69.676&limit=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ambulatories",
+                "nearest"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "11.408"
+                },
+                {
+                  "key": "lng",
+                  "value": "-69.676"
+                },
+                {
+                  "key": "limit",
+                  "value": "3"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('formato { ok:true, data }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(true); pm.expect(b).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fuera del área de servicio → 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ambulatories/nearest?lat=10.5&lng=-66.9",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ambulatories",
+                "nearest"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "10.5"
+                },
+                {
+                  "key": "lng",
+                  "value": "-66.9"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error oficial { message, code: SOLICITUD_INVALIDA }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(false); pm.expect(b.message).to.be.a('string'); pm.expect(b.code).to.eql('SOLICITUD_INVALIDA'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detalle del centro (guardias e inventario)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ambulatories/{{ambulatoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ambulatories",
+                "{{ambulatoryId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data; pm.test('incluye stock y guardias', () => { pm.expect(d).to.have.property('stock'); pm.expect(d).to.have.property('guards'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Catálogo de insumos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ambulatories/supplies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ambulatories",
+                "supplies"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const s = pm.response.json().data; pm.test('hay insumos', () => pm.expect(s.length).to.be.above(0));",
+                  "pm.collectionVariables.set('supplyId', s[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Disponibilidad de un insumo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ambulatories/supplies/availability?q=suero&lat=11.408&lng=-69.676",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ambulatories",
+                "supplies",
+                "availability"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "suero"
+                },
+                {
+                  "key": "lat",
+                  "value": "11.408"
+                },
+                {
+                  "key": "lng",
+                  "value": "-69.676"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('cada resultado trae stockState', () => (pm.response.json().results || []).forEach((r) => pm.expect(['DISPONIBLE','BAJO','AGOTADO']).to.include(r.stockState)));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Publicar guardias del centro",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ambulatories/{{ambulatoryId}}/guards",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ambulatories",
+                "{{ambulatoryId}}",
+                "guards"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"guards\": [\n    {\n      \"specialty\": \"PEDIATRIA\",\n      \"startsAt\": \"{{guardStart}}\",\n      \"endsAt\": \"{{guardEnd}}\",\n      \"guardState\": \"ACTIVA\",\n      \"notes\": \"Guardia publicada desde Postman\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('formato { ok:true, data }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(true); pm.expect(b).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Guardia de más de 72 h → 400",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ambulatories/{{ambulatoryId}}/guards",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ambulatories",
+                "{{ambulatoryId}}",
+                "guards"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"guards\": [\n    {\n      \"specialty\": \"PEDIATRIA\",\n      \"startsAt\": \"{{guardStart}}\",\n      \"endsAt\": \"{{tooLongEnd}}\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error oficial { message, code: SOLICITUD_INVALIDA }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(false); pm.expect(b.message).to.be.a('string'); pm.expect(b.code).to.eql('SOLICITUD_INVALIDA'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar inventario (el servidor calcula stockState)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ambulatories/{{ambulatoryId}}/stock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ambulatories",
+                "{{ambulatoryId}}",
+                "stock"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"supplyId\": \"{{supplyId}}\",\n      \"quantity\": 40,\n      \"lowStockThreshold\": 5\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('formato { ok:true, data }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(true); pm.expect(b).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 · Orientador multi-agente (IA + RAG)",
+      "item": [
+        {
+          "name": "Reglas de seguridad",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/safety",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "safety"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('incluye banderas rojas', () => pm.expect(pm.response.json().data.redFlags.length).to.be.above(5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Orientación con protocolo (RAG ≥ 0,75)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/dispatch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "dispatch"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"qué vacunas le tocan a mi hijo de 4 meses\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('orienta con fuentes y descargo', () => { pm.expect(d.intent).to.eql('ORIENTACION_SINTOMAS'); pm.expect(d.sources.length).to.be.above(0); pm.expect(d.disclaimer).to.be.a('string'); });",
+                  "pm.test('no diagnostica ni receta', () => pm.expect(d.message).to.not.match(/usted tiene|tome \\d|mg\\b/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bandera roja → emergencia",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/dispatch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "dispatch"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"me duele mucho el pecho y el brazo izquierdo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('intención EMERGENCIA', () => pm.expect(pm.response.json().data.intent).to.eql('EMERGENCIA'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sin protocolo que respalde → \"Sin datos verificados\"",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/dispatch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "dispatch"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"tengo la tensión alta y me duele la cabeza\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('responde sin datos verificados', () => pm.expect(pm.response.json().data.message).to.match(/Sin datos verificados/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mensaje vacío → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/dispatch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "dispatch"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error oficial { message, code: SOLICITUD_INVALIDA }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(false); pm.expect(b.message).to.be.a('string'); pm.expect(b.code).to.eql('SOLICITUD_INVALIDA'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Protocolos indexados",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/protocols",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "protocols"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('15 protocolos o más', () => pm.expect(pm.response.json().data.length).to.be.at.least(15));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Búsqueda RAG con puntaje",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/protocols/search?q=control%20prenatal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "protocols",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "control prenatal"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('trae score, coverage y similarity', () => { const h = pm.response.json().data[0]; pm.expect(h).to.have.property('score'); pm.expect(h).to.have.property('coverage'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cargar protocolo (JSON)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/protocols",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "protocols"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Protocolo de prueba Postman\",\n  \"source\": \"Equipo Coro Salud IA (prueba)\",\n  \"category\": \"TRIAJE\",\n  \"text\": \"Ante cualquier duda sobre síntomas, acude al ambulatorio más cercano para que un profesional te evalúe. Lleva tu documento de identidad.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('queda INDEXADO', () => pm.expect(d.documentState).to.eql('INDEXADO'));",
+                  "pm.collectionVariables.set('protocolId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retirar protocolo (borrado lógico)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/protocols/{{protocolId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "protocols",
+                "{{protocolId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('RETIRADO y status false', () => { const d = pm.response.json().data; pm.expect(d.documentState).to.eql('RETIRADO'); pm.expect(d.status).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 · Radar epidemiológico",
+      "item": [
+        {
+          "name": "Reporte comunitario anónimo 1/5",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/epidemic-alerts/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "epidemic-alerts",
+                "reports"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"En mi calle varios vecinos tienen fiebre alta y dolor detrás de los ojos\",\n  \"location\": {\n    \"lat\": 11.4105,\n    \"lng\": -69.6731\n  },\n  \"ageRange\": \"15-29\",\n  \"affectedCount\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('reporte aceptado', () => pm.expect(pm.response.json().data.accepted).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reporte comunitario anónimo 2/5",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/epidemic-alerts/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "epidemic-alerts",
+                "reports"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"En mi calle varios vecinos tienen fiebre alta y dolor detrás de los ojos\",\n  \"location\": {\n    \"lat\": 11.4105,\n    \"lng\": -69.6731\n  },\n  \"ageRange\": \"15-29\",\n  \"affectedCount\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('reporte aceptado', () => pm.expect(pm.response.json().data.accepted).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reporte comunitario anónimo 3/5",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/epidemic-alerts/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "epidemic-alerts",
+                "reports"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"En mi calle varios vecinos tienen fiebre alta y dolor detrás de los ojos\",\n  \"location\": {\n    \"lat\": 11.4105,\n    \"lng\": -69.6731\n  },\n  \"ageRange\": \"15-29\",\n  \"affectedCount\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('reporte aceptado', () => pm.expect(pm.response.json().data.accepted).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reporte comunitario anónimo 4/5",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/epidemic-alerts/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "epidemic-alerts",
+                "reports"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"En mi calle varios vecinos tienen fiebre alta y dolor detrás de los ojos\",\n  \"location\": {\n    \"lat\": 11.4105,\n    \"lng\": -69.6731\n  },\n  \"ageRange\": \"15-29\",\n  \"affectedCount\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('reporte aceptado', () => pm.expect(pm.response.json().data.accepted).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reporte comunitario anónimo 5/5",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/epidemic-alerts/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "epidemic-alerts",
+                "reports"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"En mi calle varios vecinos tienen fiebre alta y dolor detrás de los ojos\",\n  \"location\": {\n    \"lat\": 11.4105,\n    \"lng\": -69.6731\n  },\n  \"ageRange\": \"15-29\",\n  \"affectedCount\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('reporte aceptado', () => pm.expect(pm.response.json().data.accepted).to.eql(true));",
+                  "const a = pm.response.json().data.alert;",
+                  "pm.test('el 5.º reporte similar genera la alerta', () => pm.expect(a).to.be.an('object'));",
+                  "if (a) pm.collectionVariables.set('alertId', a.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Estadísticas 24 h",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/epidemic-alerts/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "epidemic-alerts",
+                "stats"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('formato { ok:true, data }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(true); pm.expect(b).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alertas (vista del personal)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/epidemic-alerts?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "epidemic-alerts"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('formato { ok:true, data }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(true); pm.expect(b).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pasar la alerta a seguimiento",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/epidemic-alerts/{{alertId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "epidemic-alerts",
+                "{{alertId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alertState\": \"EN_SEGUIMIENTO\",\n  \"note\": \"Equipo de epidemiología enviado al sector (Postman)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('alertState EN_SEGUIMIENTO', () => pm.expect(pm.response.json().data.alertState).to.eql('EN_SEGUIMIENTO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Estado inválido → 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/epidemic-alerts/{{alertId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "epidemic-alerts",
+                "{{alertId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alertState\": \"BORRADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error oficial { message, code: SOLICITUD_INVALIDA }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(false); pm.expect(b.message).to.be.a('string'); pm.expect(b.code).to.eql('SOLICITUD_INVALIDA'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 · Jornadas preventivas",
+      "item": [
+        {
+          "name": "Programar jornada (avisa a comités)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/campaigns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "campaigns"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"VACUNACION\",\n  \"title\": \"Jornada de vacunación (Postman)\",\n  \"ambulatoryId\": \"{{ambulatoryId}}\",\n  \"parishes\": [\n    \"SANTA_ANA\"\n  ],\n  \"startsAt\": \"{{campaignStart}}\",\n  \"endsAt\": \"{{campaignEnd}}\",\n  \"targetGroup\": \"Niñas y niños menores de 5 años\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('campaignState PROGRAMADA', () => pm.expect(d.campaign.campaignState).to.eql('PROGRAMADA'));",
+                  "pm.collectionVariables.set('campaignId', d.campaign.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Próximas jornadas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/campaigns?parish=SANTA_ANA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "campaigns"
+              ],
+              "query": [
+                {
+                  "key": "parish",
+                  "value": "SANTA_ANA"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('formato { ok:true, data }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(true); pm.expect(b).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar jornada",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/campaigns/{{campaignId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "campaigns",
+                "{{campaignId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"campaignState\": \"CANCELADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('queda CANCELADA', () => { const d = pm.response.json().data; pm.expect((d.campaign || d).campaignState).to.eql('CANCELADA'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Jornada sin lugar → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/campaigns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "campaigns"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"VACUNACION\",\n  \"title\": \"Jornada sin lugar\",\n  \"parishes\": [\n    \"SANTA_ANA\"\n  ],\n  \"startsAt\": \"{{campaignStart}}\",\n  \"endsAt\": \"{{campaignEnd}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error oficial { message, code: SOLICITUD_INVALIDA }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(false); pm.expect(b.message).to.be.a('string'); pm.expect(b.code).to.eql('SOLICITUD_INVALIDA'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 · Comités y avisos",
+      "item": [
+        {
+          "name": "Registrar comité",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/committees",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "committees"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Comité de prueba Postman\",\n  \"parishes\": [\n    \"SAN_GABRIEL\"\n  ],\n  \"contacts\": [\n    {\n      \"channel\": \"REGISTRO\",\n      \"target\": \"bandeja-interna\",\n      \"label\": \"Bandeja\"\n    }\n  ],\n  \"subscriptions\": [\n    \"ALERTA\",\n    \"JORNADA\",\n    \"AVISO\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.collectionVariables.set('committeeId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comités",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/committees",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "committees"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('formato { ok:true, data }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(true); pm.expect(b).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aviso libre a una parroquia",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/broadcast",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "broadcast"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parishes\": [\n    \"SAN_GABRIEL\"\n  ],\n  \"title\": \"Recolección de criaderos\",\n  \"message\": \"Este sábado el comité recorrerá el sector para eliminar criaderos de zancudos. Revisa patios y envases con agua.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('formato { ok:true, data }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(true); pm.expect(b).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aviso con dosis → bloqueado por la aduana ética",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/broadcast",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "broadcast"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parishes\": [\n    \"SAN_GABRIEL\"\n  ],\n  \"title\": \"Aviso no permitido\",\n  \"message\": \"Tome 500 mg cada 8 horas si tiene fiebre en el sector.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('mensaje legible con sugerencia', () => pm.expect(pm.response.json().suggestion).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bandeja de avisos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('trae totals por notificationState', () => pm.expect(pm.response.json()).to.have.property('totals'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dar de baja el comité (borrado lógico)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/committees/{{committeeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "committees",
+                "{{committeeId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status false', () => pm.expect(pm.response.json().data.status).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 · Comprobantes QR de entrega",
+      "item": [
+        {
+          "name": "Registrar entrega (descuenta inventario)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/deliveries/ambulatory/{{ambulatoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "deliveries",
+                "ambulatory",
+                "{{ambulatoryId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplyId\": \"{{supplyId}}\",\n  \"quantity\": 1,\n  \"notes\": \"Entrega registrada desde Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('código de 12 caracteres', () => pm.expect(d.code).to.match(/^[A-HJ-NP-Z2-9]{12}$/));",
+                  "pm.collectionVariables.set('deliveryCode', d.code);",
+                  "pm.collectionVariables.set('deliveryId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar comprobante (público)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/deliveries/verify/{{deliveryCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "deliveries",
+                "verify",
+                "{{deliveryCode}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('válido', () => { const d = pm.response.json().data; pm.expect(d.valid).to.eql(true); pm.expect(d.delivery.deliveryState).to.eql('VALIDA'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Anular comprobante",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/deliveries/{{deliveryId}}/void",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "deliveries",
+                "{{deliveryId}}",
+                "void"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Prueba de anulación desde Postman\",\n  \"restock\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('deliveryState ANULADA', () => pm.expect(pm.response.json().data.deliveryState).to.eql('ANULADA'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Código inexistente → no válido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/deliveries/verify/AAAAAAAAAAAA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "deliveries",
+                "verify",
+                "AAAAAAAAAAAA"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('valid false', () => pm.expect(pm.response.json().data.valid).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 · Usuarios y archivos",
+      "item": [
+        {
+          "name": "Crear coordinador de centro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Coordinación de prueba\",\n  \"email\": \"coordinacion.{{runId}}@coro-salud.local\",\n  \"password\": \"ClaveSegura2027\",\n  \"role\": \"coordinador_ambulatorio\",\n  \"ambulatoryId\": \"{{ambulatoryId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('no devuelve la contraseña', () => pm.expect(d).to.not.have.property('passwordHash'));",
+                  "pm.collectionVariables.set('userId', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Coordinador sin centro → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Sin centro\",\n  \"email\": \"sin.centro.{{runId}}@coro-salud.local\",\n  \"password\": \"ClaveSegura2027\",\n  \"role\": \"coordinador_ambulatorio\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error oficial { message, code: SOLICITUD_INVALIDA }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(false); pm.expect(b.message).to.be.a('string'); pm.expect(b.code).to.eql('SOLICITUD_INVALIDA'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Desactivar usuario (borrado lógico)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status false', () => pm.expect(pm.response.json().data.status).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Usuarios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('formato { ok:true, data }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(true); pm.expect(b).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Subir imagen (JPG/PNG/WEBP ≤ 2 MB)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/uploads",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "uploads"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "fixtures/centro.png"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "pm.test('devuelve la URL pública', () => pm.expect(pm.response.json().data.url).to.match(/^\\/uploads\\/images\\//));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Imágenes subidas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/uploads",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "uploads"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('formato { ok:true, data }', () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(true); pm.expect(b).to.have.property('data'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

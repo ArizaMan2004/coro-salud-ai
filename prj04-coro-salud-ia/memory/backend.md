@@ -12,7 +12,7 @@ Bitácora técnica de la capa. Cada cambio termina con una viñeta fechada.
 - 2026-12-16 · backend · Comprobantes QR de entrega en `/api/deliveries` (registrar, verificar público, anular, listar).
 - 2026-12-16 · backend · Estructura oficial: `app.js`, `api/index.js`, `api/health`, `api/uploads`, `databases/mongoDb/connection.js`, `middlewares/error.js`, `seed/cli.seeder.js`, archivos `*.router.js`.
 - 2026-12-16 · backend · Puerto 18504 y base `db_prj04_coro_salud`; variables `CORS_ORIGIN`, `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY`, `AI_TIMEOUT_MS`, `AI_MAX_RETRIES` (≤ 2), `RAG_MIN_SCORE`.
-- 2026-12-16 · backend · `status: Boolean` (default true, indexado) + `timestamps` + colección en plural en los 12 modelos; estados de negocio renombrados (`guardState`, `stockState`, `campaignState`, `deliveryState`, `alertState`, `documentState`, `notificationState`).
+- 2026-12-16 · backend · `status: Boolean` (default true, indexado) + `timestamps` + colección en plural en los 13 modelos; estados de negocio renombrados (`guardState`, `stockState`, `campaignState`, `deliveryState`, `alertState`, `documentState`, `notificationState`).
 - 2026-12-16 · backend · Sin borrado físico: `DELETE /api/committees/:id` es baja lógica; los TTL se reemplazan por `cronjobs/retention.cron.js` (archiva reportes a 7 días quitando vector y conceptos, avisos a 180 y bitácora a 90).
 - 2026-12-16 · backend · Errores `{ ok:false, message, code, suggestion?, details? }` en `middlewares/error.js`.
 - 2026-12-16 · backend · Puntaje RAG híbrido `0,6·cobertura + 0,4·min(1, coseno/0,4)` con umbral 0,75; respuesta "Sin datos verificados" por debajo.
@@ -25,6 +25,10 @@ Bitácora técnica de la capa. Cada cambio termina con una viñeta fechada.
 - 2026-12-16 · backend · Bandera roja `SIGNOS_PREECLAMPSIA` (embarazo + hinchazón de cara/manos, visión borrosa o dolor de cabeza fuerte). `npm test` → 69/69.
 - 2026-12-16 · backend · Prueba mínima de la guía: el arranque falla (exit 1) sin `JWT_SECRET` en producción o con un puerto fuera de 18501–18520. `ENV_FILE` permite elegir el archivo de variables (p. ej. `.env.prod`). `.gitattributes` fija LF para `gradlew` y `.sh`. `npm test` → 70/70.
 - 2026-12-16 · entrega · ZIP P2 (`prj04-coro-salud-ia.zip`, 231 archivos) verificado desde cero: `npm ci` + 70 pruebas, build Angular, arranque en 18504, APK + 8 pruebas y `validar-puertos.mjs` en verde.
+- 2026-12-17 · backend · Fix del radar: con textos idénticos el coseno daba 1.0000000000000002 y la alerta fallaba (`avgSimilarity` > 1); `cosineSimilarity` se acota a [-1, 1]. Prueba `tests/radar-regression.test.js`. `npm test` → 72/72, cobertura de líneas 92,7 %.
+- 2026-12-17 · backend · Colección Postman generada por `infra-docs/00-global/contratos-dominios/postman/build-collection.mjs` (9 carpetas, 54 peticiones, 110 aserciones sin fallas con Newman). Credenciales solo por entorno.
+- 2026-12-17 · backend · Textos de privacidad corregidos: los reportes "se archivan sin los detalles" a los 7 días (ya no "se borran").
+
 
 ## Modelos Mongoose
 

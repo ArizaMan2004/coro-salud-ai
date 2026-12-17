@@ -120,7 +120,7 @@ import { LocationBarComponent } from '../../shared/location-bar.component';
         <section class="card border-0 rounded-4">
           <div class="card-body p-3">
             <h2 class="h6 fw-bold mb-1">Reportar síntomas en mi comunidad</h2>
-            <p class="small text-secondary">Anónimo: no guardamos tu texto, solo los síntomas y tu sector (redondeado a ~100 m, se borra a los 7 días).</p>
+            <p class="small text-secondary">Anónimo: no guardamos tu texto, solo los síntomas y tu sector (redondeado a ~100 m; a los 7 días se archiva sin los detalles).</p>
             <form (ngSubmit)="submit()">
               <label for="r-text" class="form-label small fw-semibold">¿Qué síntomas ves?</label>
               <textarea id="r-text" name="text" class="form-control" rows="3" maxlength="600"

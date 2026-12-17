@@ -96,7 +96,7 @@ fun RadarScreen(snackbar: SnackbarHostState) {
         item {
             SectionCard {
                 Text("Reportar síntomas en mi comunidad", fontWeight = FontWeight.Bold)
-                Text("Anónimo: no guardamos tu texto ni tus datos. Tu sector se redondea a ~100 m y se borra a los 7 días.", fontSize = 12.sp, color = CoroTextMuted)
+                Text("Anónimo: no guardamos tu texto ni tus datos. Tu sector se redondea a ~100 m y a los 7 días se archiva sin los detalles.", fontSize = 12.sp, color = CoroTextMuted)
                 OutlinedTextField(
                     value = state.text,
                     onValueChange = vm::onText,

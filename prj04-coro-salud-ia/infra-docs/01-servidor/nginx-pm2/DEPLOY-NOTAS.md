@@ -40,7 +40,7 @@ NODE_ENV=production
 ## Checklist de entrega
 
 - [ ] `node infra-docs/02-deploy-local/validar-prj04.mjs` sin errores
-- [ ] 70 pruebas del backend en verde
+- [ ] 72 pruebas del backend en verde
 - [ ] build Angular correcto y `npm --prefix backend test` en verde
 - [ ] `.env` fuera del repositorio
 - [ ] Respaldo de la base de datos

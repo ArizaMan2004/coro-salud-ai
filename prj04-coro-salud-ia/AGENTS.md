@@ -91,10 +91,11 @@ npm install
 npm run dev          # node --watch app.js (MongoDB según MONGO_URI)
 npm run dev:memory   # MongoDB en memoria + datos de demostración
 npm run seed         # carga inicial idempotente
-npm test             # 70 pruebas (MongoDB en memoria)
+npm test             # 72 pruebas (MongoDB en memoria)
 npm run mcp          # servidor MCP coro-salud por stdio
 
-cd ../frontend && npm run build    # compila hacia backend/public
+cd ../frontend && npm test         # 46 pruebas (Vitest + jsdom)
+npm run build                      # compila hacia backend/public
 node ../infra-docs/02-deploy-local/validar-prj04.mjs   # estructura y políticas oficiales
 ```
 
