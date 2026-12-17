@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+uploads/*
+!uploads/.keep
+public/*
+!public/.keep
+logs/*
+!logs/.gitkeep
+*.log
+*.tsbuildinfo
+coverage/

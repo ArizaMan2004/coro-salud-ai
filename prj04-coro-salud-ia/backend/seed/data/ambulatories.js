@@ -1,0 +1,120 @@
+/**
+ * Directorio de centros de DEMOSTRACIÓN (tomado del seed del repositorio anterior).
+ * Coordenadas APROXIMADAS y horarios SIN VERIFICAR: el rol QA & Sanitary Data Curator
+ * debe confirmarlos con cada centro antes de usarlos como datos reales.
+ */
+const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
+const WEEKDAYS = [1, 2, 3, 4, 5];
+const MON_SAT = [1, 2, 3, 4, 5, 6];
+const hours = (days, open, close) => days.map((day) => ({ day, open, close }));
+
+export const AMBULATORIES = [
+  {
+    code: 'HUVG',
+    name: 'Hospital Universitario Dr. Alfredo Van Grieken',
+    type: 'HOSPITAL',
+    municipality: 'MIRANDA',
+    parish: 'SAN_ANTONIO',
+    address: 'Avenida Rómulo Gallegos, Coro, estado Falcón',
+    coordinates: [-69.6768, 11.4139],
+    phone: '911 / 171',
+    services: ['EMERGENCIA', 'MEDICINA_GENERAL', 'PEDIATRIA', 'GINECO_OBSTETRICIA', 'TRAUMATOLOGIA', 'LABORATORIO'],
+    openingHours: hours(ALL_DAYS, '00:00', '23:59'),
+    guardSchedule: { specialties: ['EMERGENCIA', 'MEDICINA_GENERAL', 'PEDIATRIA', 'GINECO_OBSTETRICIA', 'TRAUMATOLOGIA'], days: ALL_DAYS, open: '00:00', close: '23:59' },
+  },
+  {
+    code: 'SAN-ANA',
+    name: 'Ambulatorio Urbano Tipo II Santa Ana',
+    type: 'AMBULATORIO_TIPO_II',
+    municipality: 'MIRANDA',
+    parish: 'SANTA_ANA',
+    address: 'Sector Santa Ana, Coro, estado Falcón',
+    coordinates: [-69.6902, 11.4105],
+    services: ['MEDICINA_GENERAL', 'PEDIATRIA', 'CONTROL_PRENATAL', 'VACUNACION', 'NEBULIZACION'],
+    openingHours: hours(ALL_DAYS, '08:00', '20:00'),
+    guardSchedule: { specialties: ['MEDICINA_GENERAL', 'PEDIATRIA'], days: ALL_DAYS, open: '08:00', close: '20:00' },
+  },
+  {
+    code: 'SAN-ANT',
+    name: 'Ambulatorio Urbano Tipo II San Antonio',
+    type: 'AMBULATORIO_TIPO_II',
+    municipality: 'MIRANDA',
+    parish: 'SAN_ANTONIO',
+    address: 'Sector San Antonio, Coro, estado Falcón',
+    coordinates: [-69.6608, 11.4152],
+    services: ['MEDICINA_GENERAL', 'CONTROL_PRENATAL', 'VACUNACION', 'LABORATORIO'],
+    openingHours: hours(ALL_DAYS, '08:00', '18:00'),
+    guardSchedule: { specialties: ['MEDICINA_GENERAL'], days: ALL_DAYS, open: '08:00', close: '18:00' },
+  },
+  {
+    code: 'SAN-GAB',
+    name: 'Ambulatorio Urbano Tipo I San Gabriel',
+    type: 'AMBULATORIO_TIPO_I',
+    municipality: 'MIRANDA',
+    parish: 'SAN_GABRIEL',
+    address: 'Sector San Gabriel, Coro, estado Falcón',
+    coordinates: [-69.6601, 11.3912],
+    services: ['MEDICINA_GENERAL', 'VACUNACION'],
+    openingHours: hours(WEEKDAYS, '08:00', '16:00'),
+    guardSchedule: null,
+  },
+  {
+    code: 'GUZ-GUI',
+    name: 'Ambulatorio Urbano Tipo I Guzmán Guillermo',
+    type: 'AMBULATORIO_TIPO_I',
+    municipality: 'MIRANDA',
+    parish: 'GUZMAN_GUILLERMO',
+    address: 'Sector Guzmán Guillermo, Coro, estado Falcón',
+    coordinates: [-69.6895, 11.3908],
+    services: ['MEDICINA_GENERAL', 'VACUNACION'],
+    openingHours: hours(MON_SAT, '08:00', '12:00'),
+    guardSchedule: null,
+  },
+  {
+    code: 'LA-VELA',
+    name: 'Ambulatorio Tipo II La Vela',
+    type: 'AMBULATORIO_TIPO_II',
+    municipality: 'COLINA',
+    parish: 'LA_VELA_DE_CORO',
+    address: 'La Vela de Coro, municipio Colina, estado Falcón',
+    coordinates: [-69.5668, 11.4621],
+    services: ['MEDICINA_GENERAL', 'PEDIATRIA', 'VACUNACION', 'CONTROL_PRENATAL'],
+    openingHours: hours(ALL_DAYS, '08:00', '20:00'),
+    guardSchedule: { specialties: ['MEDICINA_GENERAL', 'PEDIATRIA'], days: ALL_DAYS, open: '08:00', close: '20:00' },
+  },
+  {
+    code: 'CDI-CORO',
+    name: 'Centro de Diagnóstico Integral Coro',
+    type: 'CDI',
+    municipality: 'MIRANDA',
+    parish: 'SAN_ANTONIO',
+    address: 'Casco central de Coro, estado Falcón',
+    coordinates: [-69.6795, 11.4048],
+    services: ['EMERGENCIA', 'MEDICINA_GENERAL', 'LABORATORIO', 'NEBULIZACION'],
+    openingHours: hours(ALL_DAYS, '00:00', '23:59'),
+    guardSchedule: { specialties: ['EMERGENCIA', 'MEDICINA_GENERAL'], days: ALL_DAYS, open: '00:00', close: '23:59' },
+  },
+  {
+    code: 'CDI-VELA',
+    name: 'Centro de Diagnóstico Integral La Vela',
+    type: 'CDI',
+    municipality: 'COLINA',
+    parish: 'LA_VELA_DE_CORO',
+    address: 'La Vela de Coro, municipio Colina, estado Falcón',
+    coordinates: [-69.5702, 11.4592],
+    services: ['EMERGENCIA', 'MEDICINA_GENERAL', 'LABORATORIO', 'NEBULIZACION'],
+    openingHours: hours(ALL_DAYS, '00:00', '23:59'),
+    guardSchedule: { specialties: ['EMERGENCIA', 'MEDICINA_GENERAL'], days: ALL_DAYS, open: '00:00', close: '23:59' },
+  },
+];
+
+export const SUPPLIES = [
+  { code: 'VAC-FLU', name: 'Vacuna antigripal estacional', aliases: ['vacuna de la gripe', 'influenza', 'antigripal'], category: 'VACUNA', presentation: 'dosis', baseQuantity: 120 },
+  { code: 'TOX-TT', name: 'Toxoide tetánico', aliases: ['antitetanica', 'vacuna del tetano', 'tetanos', 'toxoide'], category: 'VACUNA', presentation: 'dosis', baseQuantity: 80 },
+  { code: 'VAC-SRP', name: 'Vacuna trivalente viral (SRP)', aliases: ['sarampion', 'rubeola', 'parotiditis', 'lechina', 'trivalente'], category: 'VACUNA', presentation: 'dosis', baseQuantity: 60 },
+  { code: 'SRO', name: 'Sales de rehidratación oral', aliases: ['suero oral', 'suero de rehidratacion', 'sales de rehidratacion', 'suero'], category: 'MEDICAMENTO_ESENCIAL', presentation: 'sobres', baseQuantity: 200 },
+  { code: 'SF-NEB', name: 'Solución fisiológica 0,9 % para nebulización', aliases: ['nebulizacion', 'nebulizar', 'solucion fisiologica', 'nebulizaciones'], category: 'INSUMO_NEBULIZACION', presentation: 'frascos', baseQuantity: 40 },
+  { code: 'CUR-KIT', name: 'Kit de curación estéril', aliases: ['curacion', 'gasas', 'kit de curas'], category: 'MATERIAL_CURACION', presentation: 'kits', baseQuantity: 35 },
+  { code: 'SUE-ANTIOF', name: 'Suero antiofídico', aliases: ['antiofidico', 'suero antiofidico', 'mordedura de culebra', 'mordedura de serpiente'], category: 'ANTIOFIDICO', presentation: 'viales', baseQuantity: 6, onlyAt: ['HUVG'], requiresPrescription: true },
+  { code: 'INS-NPH', name: 'Insulina humana NPH', aliases: ['insulina'], category: 'MEDICAMENTO_CRONICO', presentation: 'viales', baseQuantity: 15, onlyAt: ['HUVG', 'CDI-CORO', 'SAN-ANA'], requiresPrescription: true },
+];

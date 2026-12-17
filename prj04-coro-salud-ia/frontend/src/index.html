@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-bs-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>Coro Salud IA · Municipio Miranda, Falcón</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0f14" />
+    <script>
+      // Aplica el tema guardado antes de pintar (evita el destello claro).
+      try {
+        if (localStorage.getItem('coro-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.documentElement.dataset.bsTheme = 'light';
+        }
+      } catch (e) {}
+    </script>
+    <meta
+      name="description"
+      content="Orientación preventiva, red ambulatoria, guardias, insumos y vacunas, y radar epidemiológico comunitario para Coro y el eje Coro-La Vela, estado Falcón, Venezuela."
+    />
+  </head>
+  <body>
+    <coro-app></coro-app>
+  </body>
+</html>
