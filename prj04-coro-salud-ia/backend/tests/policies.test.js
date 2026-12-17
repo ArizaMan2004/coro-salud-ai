@@ -114,3 +114,22 @@ test('IA: costo estimado por llamada según el modelo que respondió', async () 
   assert.equal(cost.outputTokens, 500);
   assert.ok(Math.abs(cost.costUsd - 0.014) < 1e-9);
 });
+
+test('el arranque falla si falta una variable crítica (JWT_SECRET en producción) o si el puerto es inválido', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const run = (extra) => {
+    // ENV_FILE inexistente: la prueba no debe leer un backend/.env real de la máquina.
+    const env = { ...process.env, NODE_ENV: 'production', ENV_FILE: path.join(root, 'tests', 'no-existe.env'), ...extra };
+    delete env.JWT_SECRET;
+    if (extra.JWT_SECRET) env.JWT_SECRET = extra.JWT_SECRET;
+    return spawnSync(process.execPath, ['--input-type=module', '-e', "await import('./config/env.js')"], { cwd: root, env, encoding: 'utf8' });
+  };
+  const missing = run({});
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /JWT_SECRET/);
+  const badPort = run({ JWT_SECRET: 'x'.repeat(32), PORT: '3000' });
+  assert.equal(badPort.status, 1);
+  assert.match(badPort.stderr, /PORT/);
+  const ok = run({ JWT_SECRET: 'x'.repeat(32) });
+  assert.equal(ok.status, 0, ok.stderr);
+});

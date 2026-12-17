@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const envFile = path.resolve(here, '../.env');
+// ENV_FILE permite elegir otro archivo (p. ej. .env.prod en el servidor); por defecto backend/.env.
+const envFile = process.env.ENV_FILE ? path.resolve(process.env.ENV_FILE) : path.resolve(here, '../.env');
 
 // Carga .env si existe (Node 26 trae process.loadEnvFile, sin dependencias extra).
 // Las variables ya definidas en el entorno (p. ej. en pruebas) tienen prioridad.

@@ -91,7 +91,7 @@ npm install
 npm run dev          # node --watch app.js (MongoDB según MONGO_URI)
 npm run dev:memory   # MongoDB en memoria + datos de demostración
 npm run seed         # carga inicial idempotente
-npm test             # 69 pruebas (MongoDB en memoria)
+npm test             # 70 pruebas (MongoDB en memoria)
 npm run mcp          # servidor MCP coro-salud por stdio
 
 cd ../frontend && npm run build    # compila hacia backend/public

@@ -48,7 +48,7 @@ npm run dev
 ## Pruebas
 
 ```powershell
-npm test   # 69 pruebas: ética, banderas rojas, geobúsqueda, RAG, radar, permisos, avisos, MCP, comprobantes QR y políticas oficiales
+npm test   # 70 pruebas: ética, banderas rojas, geobúsqueda, RAG, radar, permisos, avisos, MCP, comprobantes QR y políticas oficiales
 ```
 
 ## IA

@@ -23,6 +23,8 @@ Bitácora técnica de la capa. Cada cambio termina con una viñeta fechada.
 - 2026-12-16 · backend · RouterAgent: preguntas informativas sobre vacunación o embarazo van al RAG; con "dónde/hay/ambulatorio" siguen a centro o insumo. Concepto `hinchazon`.
 - 2026-12-16 · backend · Cobertura RAG sin palabras de relleno de la pregunta (`QUERY_FILLERS`; el embedding no cambia). El extractor de oraciones pondera menos los conceptos de contexto y descarta oraciones < 60 % de la mejor.
 - 2026-12-16 · backend · Bandera roja `SIGNOS_PREECLAMPSIA` (embarazo + hinchazón de cara/manos, visión borrosa o dolor de cabeza fuerte). `npm test` → 69/69.
+- 2026-12-16 · backend · Prueba mínima de la guía: el arranque falla (exit 1) sin `JWT_SECRET` en producción o con un puerto fuera de 18501–18520. `ENV_FILE` permite elegir el archivo de variables (p. ej. `.env.prod`). `.gitattributes` fija LF para `gradlew` y `.sh`. `npm test` → 70/70.
+- 2026-12-16 · entrega · ZIP P2 (`prj04-coro-salud-ia.zip`, 231 archivos) verificado desde cero: `npm ci` + 70 pruebas, build Angular, arranque en 18504, APK + 8 pruebas y `validar-puertos.mjs` en verde.
 
 ## Modelos Mongoose
 
