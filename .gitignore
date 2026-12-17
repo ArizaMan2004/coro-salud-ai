@@ -1,41 +1,29 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Raíz del repositorio. Cada capa del proyecto tiene además su propio .gitignore
+# (prj04-coro-salud-ia/.gitignore, backend/.gitignore, ...).
 
-# dependencies
-/node_modules
+# Dependencias y compilados
+node_modules/
+dist/
+build/
+.angular/
+coverage/
+*.tsbuildinfo
 
-# next.js (app heredada de la raíz)
-/.next/
-/out/
+# Secretos
+.env
+.env.*
+!.env.example
 
-# production
-/build
-
-# debug
+# Registros
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files
-.env*
-!.env.example
-
-# Angular build and cache
-/suite_unefa_2027/prj06_salud_publica_ia/frontend/.angular/
-/suite_unefa_2027/prj06_salud_publica_ia/frontend/dist/
-/suite_unefa_2027/prj06_salud_publica_ia/backend/public/
-/suite_unefa_2027/prj06_salud_publica_ia/backend/node_modules/
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-# local agent/tooling
+# Herramientas locales
 /.claude/
 /graphify-out/
 
-# OS
+# Sistema operativo
 .DS_Store
 Thumbs.db
