@@ -18,6 +18,7 @@ Bitácora técnica de la capa. Cada cambio termina con una viñeta fechada.
 - 2026-12-17 · frontend · Pruebas unitarias con `@angular/build:unit-test` + Vitest + jsdom (`npm test`, `npm run test:coverage`): ApiService y `humanError`, AuthService e interceptor JWT, ThemeService, orientador (Enter limpia el cuadro, sin doble envío, errores legibles), utilidades de hora VE y contraste AA de ambos temas. 46/46.
 - 2026-12-17 · frontend · Fix del modo claro: 17 tokens se referenciaban a sí mismos (`--x: var(--x)`) tras la conversión a tokens; se restauraron sus valores y el teal pasó a #0F766E para cumplir 4,5:1.
 
+- 2026-12-17 · docs · Manual de usuario con 17 capturas reales (web en escritorio, consola por pestaña, modo claro) y sección de la app Android; textos de botones tomados de las plantillas.
 
 ## Componentes
 
