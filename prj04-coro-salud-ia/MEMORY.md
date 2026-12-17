@@ -33,7 +33,7 @@ Contratos completos: `infra-docs/00-global/contratos-dominios/API-CONTRATOS.md`.
 
 - [ ] Despliegue en `coro-salud-ia.atd-latam.com` (PM2 + Nginx, `infra-docs/01-servidor/nginx-pm2`).
 - [ ] Reemplazar datos de demostración por el directorio y protocolos oficiales (MPPS).
-- [ ] Protocolos de vacunación y control prenatal (hoy esas consultas quedan bajo 0,75).
+- [x] Protocolos de vacunación y control prenatal (2026-12-16: 5 protocolos, enrutamiento y bandera roja de preeclampsia).
 - [ ] Probar la app en un teléfono real y firmar el APK de release (`uploads/apks/version.json`).
 - [ ] Pruebas e2e del frontend.
 

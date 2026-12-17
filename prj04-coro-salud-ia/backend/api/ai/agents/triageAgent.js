@@ -7,6 +7,10 @@
 import { normalize } from '../../../helpers/text.js';
 import { extractConcepts } from '../rag/concepts.js';
 import { retrieve } from '../rag/protocols.service.js';
+import { CONTEXT_CONCEPTS } from '../rag/embedder.js';
+
+/** Un concepto de contexto (niños, embarazo, vacuna) orienta, pero el síntoma o tema concreto pesa más. */
+const conceptWeight = (c) => (CONTEXT_CONCEPTS.has(c) ? 1 : 3);
 
 /** Respuesta obligatoria cuando ningún fragmento alcanza el umbral RAG (0,75). */
 export const NO_INFO =
@@ -35,16 +39,21 @@ export function composeLocal(message, chunks, { maxSentences = 4 } = {}) {
       .filter((s) => s.length > 25)
       .forEach((sentence, si) => {
         const sn = normalize(sentence);
-        const conceptHits = extractConcepts(sn).filter((c) => qConcepts.has(c)).length;
+        const conceptHits = extractConcepts(sn)
+          .filter((c) => qConcepts.has(c))
+          .reduce((acc, c) => acc + conceptWeight(c), 0);
         const wordHits = sn.split(' ').filter((w) => qWords.has(w)).length;
         // Las primeras oraciones de cada fragmento suelen ser la idea principal.
-        const score = conceptHits * 3 + wordHits + chunk.score * 4 - si * 0.15 - ci * 0.5;
+        const score = conceptHits + wordHits + chunk.score * 4 - si * 0.15 - ci * 0.5;
         scored.push({ sentence, score, ci, si });
       });
   });
 
+  // Solo oraciones cercanas a la mejor: evita rellenar la respuesta con texto poco pertinente.
+  const best = Math.max(...scored.map((s) => s.score));
   const picked = scored
     .sort((a, b) => b.score - a.score)
+    .filter((s) => s.score >= best * 0.6)
     .slice(0, maxSentences)
     .sort((a, b) => a.ci - b.ci || a.si - b.si)
     .map((s) => s.sentence);

@@ -22,7 +22,17 @@ export const RouteSchema = z.object({
 const SYMPTOM_CONCEPTS = new Set([
   'fiebre', 'escalofrios', 'cefalea', 'dolor_ocular', 'mialgia', 'erupcion', 'picazon', 'diarrea', 'vomito', 'nausea',
   'dolor_abdominal', 'deshidratacion', 'tos', 'congestion', 'dolor_garganta', 'disnea', 'malestar', 'herida', 'mordedura',
+  'hinchazon',
 ]);
+
+/**
+ * Preguntas informativas sobre vacunación o embarazo ("¿cuándo vacuno a mi bebé?", "¿cada cuánto voy a
+ * control?"): se responden con los protocolos (RAG). Si preguntan dónde o si hay, se busca centro o insumo.
+ */
+const PREVENTIVE_QUESTION =
+  /\b(cuando|cada cuanto|cuantas|cuantos|cuales|que vacunas?|toca\w*|atrasad\w*|se (le|me) paso|perdi\w*|tarjeta|carnet|esquema|es seguro|es normal|puedo|puede|debo|deberia|hay que|que hago|como|cuidad\w*|comer|alimenta\w*|examen\w*|control\w*|reaccion\w*|despues de la vacuna|semanas?|meses)\b/;
+const AVAILABILITY_WORDS =
+  /\b(donde|consigo|conseguir|disponible\w*|tienen|abierto\w*|cerca|cercano|horario\w*|quedan|hay vacunas?|ambulatorio\w*|cdi|hospital\w*|vacunatorio\w*)\b/;
 
 const SUPPLY_WORDS = /\b(vacuna\w*|toxoide|suero\w*|antiofidico|nebuliz\w*|medicamento\w*|insulina|antibiotico\w*|jeringa\w*|gasa\w*|insumo\w*|sales de rehidratacion|kit de curacion)\b/;
 const CENTER_WORDS = /\b(ambulatorio\w*|cdi|hospital\w*|centro de salud|clinica|medicatura|guardia\w*|pediatra|consulta|abierto\w*|atienden|atiende|cerca de mi|mas cercano|donde (queda|esta|puedo ir|me atienden))\b/;
@@ -72,6 +82,9 @@ export function routeLocal(message, { intentHint } = {}) {
   let intent;
   if (intentHint) intent = intentHint;
   else if (REPORT_WORDS.test(n) && hasSymptoms) intent = 'REPORTAR_SINTOMAS';
+  else if ((concepts.includes('vacuna') || concepts.includes('embarazo')) && PREVENTIVE_QUESTION.test(n) && !AVAILABILITY_WORDS.test(n)) {
+    intent = 'ORIENTACION_SINTOMAS';
+  }
   else if (SUPPLY_WORDS.test(n) && !(hasSymptoms && !/\b(donde|hay|consigo|disponible|tienen)\b/.test(n))) intent = 'BUSCAR_INSUMO';
   else if (hasSymptoms) intent = 'ORIENTACION_SINTOMAS';
   else if (CENTER_WORDS.test(n) || specialty) intent = 'BUSCAR_CENTRO';

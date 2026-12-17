@@ -137,6 +137,7 @@ interface ChatTurn {
               <div class="d-flex gap-2">
                 <label for="msg" class="visually-hidden">Tu mensaje</label>
                 <textarea
+                  #msgBox
                   id="msg"
                   name="msg"
                   class="form-control"
@@ -196,6 +197,7 @@ export class HealthGuidePage {
 
   protected readonly turns = signal<ChatTurn[]>([]);
   protected readonly draft = signal('');
+  private readonly msgBox = viewChild<ElementRef<HTMLTextAreaElement>>('msgBox');
   protected readonly loading = signal(false);
   protected readonly reportMode = signal(false);
   protected readonly safety = signal<SafetyInfo | null>(null);
@@ -225,6 +227,10 @@ export class HealthGuidePage {
     this.lastQuestion = message;
     this.push({ role: 'user', text: message });
     this.draft.set('');
+    // Se limpia también el elemento: si Enter llega antes de que Angular repinte, el binding no cambia
+    // ('' → '') y el texto anterior se quedaba en el cuadro.
+    const box = this.msgBox()?.nativeElement;
+    if (box) box.value = '';
     this.loading.set(true);
 
     const location = this.loc.location() ?? undefined;
@@ -255,10 +261,10 @@ export class HealthGuidePage {
 
   protected onEnter(event: Event): void {
     const e = event as KeyboardEvent;
-    if (!e.shiftKey) {
-      e.preventDefault();
-      this.send(this.draft());
-    }
+    if (e.shiftKey || e.isComposing) return;
+    e.preventDefault();
+    // Mismo camino que el botón Enviar (ngSubmit); no envía mientras se compone un acento (IME).
+    (e.target as HTMLTextAreaElement).form?.requestSubmit();
   }
 
   /**

@@ -14,6 +14,7 @@ Bitácora técnica de la capa. Cada cambio termina con una viñeta fechada.
 - 2026-12-16 · frontend · Modo oscuro de alto contraste por defecto con la paleta oficial (#0b0f14, #161d26, #e8eef5, #2f81f7, #f85149); modo claro opcional guardado en localStorage (`ThemeService`); mapa atenuado y ventanas de Leaflet con la paleta.
 - 2026-12-16 · frontend · Campos renombrados según la API (`alertState`, `stockState`, `campaignState`, `deliveryState`, `notificationState`, `guardState`, `status` booleano) y errores `{ message, code }`.
 - 2026-12-16 · frontend · Build de producción verificado (≈120 kB transferidos en la carga inicial) y revisión visual en ambos temas sin errores de consola.
+- 2026-12-16 · frontend · Orientador: el cuadro de texto no se vaciaba al enviar con Enter si el texto llegaba justo antes (el siguiente mensaje se pegaba al anterior); ahora se limpia el elemento y Enter usa el mismo envío del formulario.
 
 ## Componentes
 

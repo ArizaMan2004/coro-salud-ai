@@ -67,6 +67,14 @@ export const RED_FLAGS = [
     ],
   },
   {
+    // Signos de preeclampsia. No se activa con pies hinchados ni con un dolor de cabeza leve (frecuentes en el embarazo).
+    id: 'SIGNOS_PREECLAMPSIA',
+    label: 'Embarazo con hinchazón de la cara o las manos, visión borrosa o dolor de cabeza fuerte',
+    patterns: [
+      /^(?=.*\b(embarazada|embarazo|gestante|encinta)\b)(?=.*(\b(hinch\w*|inflamad\w*)\b.{0,30}\b(cara|rostro|manos|parpados)\b|\b(cara|rostro|manos|parpados)\b.{0,30}\b(hinch\w*|inflamad\w*)\b|\bvision borrosa\b|\b(veo|ve|veia) (borroso|lucecitas|puntos|destellos|manchas)\b|\b(dolor de cabeza|cefalea|me duele la cabeza|duele la cabeza)\b.{0,25}\b(fuerte|intenso|intensa|horrible|no se (me )?quita)\b|\bme duele (muchisimo|mucho) la cabeza\b))/,
+    ],
+  },
+  {
     id: 'SIGNOS_MENINGEOS',
     label: 'Fiebre con rigidez de cuello o manchas en la piel',
     phrases: ['rigidez de cuello', 'cuello rigido', 'no puede mover el cuello', 'no puede doblar el cuello'],

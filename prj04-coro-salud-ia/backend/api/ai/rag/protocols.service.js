@@ -5,7 +5,7 @@
  *  - retrieve: top-k por similitud del coseno con umbral mínimo (si no hay, no se inventa).
  */
 import { ProtocolChunk, ProtocolDocument } from '../protocol.model.js';
-import { EMBEDDING_MODEL, cosineSimilarity, embed, extractFeatures, queryCoverage } from './embedder.js';
+import { EMBEDDING_MODEL, QUERY_FILLERS, cosineSimilarity, embed, extractFeatures, queryCoverage } from './embedder.js';
 import { detectRedFlags } from '../agents/redFlagAgent.js';
 import { env } from '../../../config/env.js';
 
@@ -118,7 +118,7 @@ function chunkFeatures(id, text) {
  */
 export async function retrieve(query, { categories, topK = env.RAG_TOP_K, minScore = env.RAG_MIN_SCORE } = {}) {
   const queryVector = await embed(query);
-  const queryFeatures = extractFeatures(query);
+  const queryFeatures = extractFeatures(query, { skipWords: QUERY_FILLERS });
   const filter = { status: true, embeddingModel: EMBEDDING_MODEL };
   if (categories?.length) filter.category = { $in: categories };
   const chunks = await ProtocolChunk.find(filter).populate('documentId', 'title source version isDemo documentState status').lean();

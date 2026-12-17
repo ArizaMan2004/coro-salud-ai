@@ -4,7 +4,7 @@ Puerto `18504` · base `db_prj04_coro_salud`.
 
 1. Validar estructura y políticas oficiales:
    `node infra-docs/02-deploy-local/validar-prj04.mjs`.
-2. Probar: `npm --prefix backend test` (64 pruebas, MongoDB en memoria).
+2. Probar: `npm --prefix backend test` (69 pruebas, MongoDB en memoria).
 3. Compilar el frontend hacia `backend/public`:
    `npm --prefix frontend run build`.
 4. Levantar en Windows:

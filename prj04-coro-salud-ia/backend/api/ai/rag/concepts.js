@@ -22,6 +22,7 @@ export const CONCEPTS = {
   dolor_garganta: ['dolor de garganta', 'duele la garganta', 'garganta irritada', 'amigdalas'],
   disnea: ['dificultad para respirar', 'falta de aire', 'pecho apretado', 'silbido en el pecho', 'asma', 'ahogo', 'ahogado'],
   malestar: ['malestar general', 'decaido', 'decaida', 'cansancio', 'debilidad', 'sin fuerzas', 'fatiga'],
+  hinchazon: ['hinchazon', 'hinchado', 'hinchada', 'hinchados', 'hinchadas', 'se me hinchan', 'se le hinchan', 'hinchan', 'hinchen', 'pies inflamados', 'piernas inflamadas', 'edema', 'retencion de liquido', 'retencion de liquidos'],
   herida: ['herida', 'cortada', 'corte', 'raspon', 'clavo', 'quemadura'],
   mordedura: ['mordedura', 'mordio', 'picada', 'pico una'],
   embarazo: ['embarazada', 'embarazo', 'gestante', 'encinta', 'prenatal'],

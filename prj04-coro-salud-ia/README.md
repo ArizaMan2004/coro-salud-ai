@@ -56,7 +56,7 @@ En Windows también: `infra-docs\02-deploy-local\start-stack.cmd` (un solo puert
 ## Calidad
 
 ```bash
-npm --prefix backend test                              # 64 pruebas (MongoDB en memoria)
+npm --prefix backend test                              # 69 pruebas (MongoDB en memoria)
 npm --prefix frontend run build                        # escribe en backend/public
 cd mobile && ./gradlew testDebugUnitTest assembleDebug # 8 pruebas + APK de depuración
 node infra-docs/02-deploy-local/validar-prj04.mjs      # estructura y políticas oficiales

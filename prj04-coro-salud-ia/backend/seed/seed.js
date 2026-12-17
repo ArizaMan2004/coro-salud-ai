@@ -11,7 +11,7 @@ import { env } from '../config/env.js';
 import { Ambulatory } from '../api/ambulatories/ambulatory.model.js';
 import { Supply, SupplyStock } from '../api/ambulatories/supply.model.js';
 import { ProtocolDocument } from '../api/ai/protocol.model.js';
-import { indexProtocol } from '../api/ai/rag/protocols.service.js';
+import { indexProtocol, retireProtocol } from '../api/ai/rag/protocols.service.js';
 import { User } from '../api/users/user.model.js';
 import { AMBULATORIES, SUPPLIES } from './data/ambulatories.js';
 import { PROTOCOLS } from './data/protocols.js';
@@ -86,11 +86,15 @@ export async function seed({ silent = true } = {}) {
     }
   }
 
-  // Protocolos RAG (se indexan solo si no existen con el mismo título)
+  // Protocolos RAG: se indexan si no existen; si cambió la versión, se retira la anterior
+  // (borrado lógico) y se indexa la nueva.
   let indexed = 0;
   for (const p of PROTOCOLS) {
-    if (await ProtocolDocument.exists({ title: p.title, documentState: 'INDEXADO', status: true })) continue;
-    await indexProtocol({ title: p.title, source: p.source, category: p.category, version: 'demo-2026.1', text: p.text, isDemo: true });
+    const version = p.version ?? 'demo-2026.1';
+    const current = await ProtocolDocument.find({ title: p.title, documentState: 'INDEXADO', status: true }).lean();
+    if (current.some((d) => d.version === version)) continue;
+    for (const old of current) await retireProtocol(old._id);
+    await indexProtocol({ title: p.title, source: p.source, category: p.category, version, text: p.text, isDemo: true });
     indexed += 1;
   }
 

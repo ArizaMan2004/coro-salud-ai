@@ -44,6 +44,9 @@ test('banderas rojas: detecta emergencias en lenguaje coloquial', () => {
     'a mi hijo le picó una culebra en el monte': 'MORDEDURA_SERPIENTE',
     'mi bebé de 2 meses tiene calentura': 'FIEBRE_LACTANTE',
     'estoy embarazada y estoy sangrando': 'EMERGENCIA_OBSTETRICA',
+    'se me hinchó la cara y me duele la cabeza, estoy embarazada': 'SIGNOS_PREECLAMPSIA',
+    'tengo 7 meses de embarazo y veo lucecitas': 'SIGNOS_PREECLAMPSIA',
+    'estoy embarazada y tengo un dolor de cabeza muy fuerte': 'SIGNOS_PREECLAMPSIA',
     'tiene fiebre y le sangran las encías': 'ALARMA_DENGUE',
     'se desmayó y está convulsionando': 'PERDIDA_CONCIENCIA',
     'ya no quiero vivir': 'RIESGO_SUICIDA',
@@ -56,7 +59,7 @@ test('banderas rojas: detecta emergencias en lenguaje coloquial', () => {
 });
 
 test('banderas rojas: no se disparan con síntomas leves', () => {
-  for (const text of ['tengo gripe y mocos', 'me duele la cabeza desde ayer', 'mi hijo tiene diarrea leve', 'dónde hay vacuna antigripal'])
+  for (const text of ['tengo gripe y mocos', 'me duele la cabeza desde ayer', 'mi hijo tiene diarrea leve', 'dónde hay vacuna antigripal', 'estoy embarazada y se me hinchan los pies', 'estoy embarazada y me duele un poco la cabeza'])
     assert.deepEqual(detectRedFlags(text), [], text);
 });
 

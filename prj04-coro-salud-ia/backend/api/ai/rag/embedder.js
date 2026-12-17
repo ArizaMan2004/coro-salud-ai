@@ -28,7 +28,7 @@ const W_CONCEPT = 5;
 const W_WORD = 1;
 const W_TRIGRAM = 0.15;
 /** Conceptos de contexto (quién / qué servicio), no síntomas: pesan como una palabra. */
-const CONTEXT_CONCEPTS = new Set(['ninos', 'embarazo', 'vacuna', 'nebulizacion']);
+export const CONTEXT_CONCEPTS = new Set(['ninos', 'embarazo', 'vacuna', 'nebulizacion']);
 
 /** FNV-1a de 32 bits. */
 function hash(str) {
@@ -53,13 +53,23 @@ function addFeature(vec, key, weight) {
  * Rasgos ponderados de un texto (conceptos clínicos, palabras con raíz y trigramas).
  * Son la base del embedding y de la cobertura usada en el puntaje RAG.
  */
-export function extractFeatures(text) {
+/**
+ * Palabras de relleno de una pregunta ("¿qué debo hacer?", "¿cada cuánto voy?"): no aportan tema, así que
+ * no cuentan para la cobertura de la consulta. El embedding no las excluye (no cambia los vectores guardados).
+ */
+export const QUERY_FILLERS = new Set(
+  'debo debe debes deberia puedo puede puedes pueden hago hacer hace hacemos quiero quisiera necesito saber estoy estamos voy vas van ir vez veces cual cuales cuanto cuanta cuantos cuantas seguro segura favor gracias hola buenas buenos dias tardes noches ayuda ayudame pregunta duda'.split(
+    ' ',
+  ),
+);
+
+export function extractFeatures(text, { skipWords } = {}) {
   const features = new Map();
   // Se acumula (frecuencia), igual que el embedding original: el radar depende de ello.
   const add = (key, weight) => features.set(key, (features.get(key) ?? 0) + weight);
   const n = normalize(text);
   for (const c of extractConcepts(n)) add(`c:${c}`, CONTEXT_CONCEPTS.has(c) ? W_WORD : W_CONCEPT);
-  const words = n.split(' ').filter((w) => w.length > 2 && !STOPWORDS.has(w));
+  const words = n.split(' ').filter((w) => w.length > 2 && !STOPWORDS.has(w) && !skipWords?.has(w));
   for (const w of words) {
     const s = stem(w);
     add(`w:${s}`, W_WORD);

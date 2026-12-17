@@ -78,6 +78,13 @@
 - **Tema:** modo oscuro de alto contraste por defecto con la paleta oficial; texto #0b0f14 sobre primario, acento y peligro para cumplir AA (el blanco sobre #2f81f7 da 3,9:1). Modo claro opcional.
 - **Móvil sin sesión:** la app es ciudadana y no maneja JWT; la regla de `EncryptedSharedPreferences` aplicará cuando exista inicio de sesión.
 
+## 2026-12-16 — Vacunación y control prenatal en el orientador
+
+- **Contenido:** 5 protocolos de orientación general (OPS/OMS: inicio del control prenatal antes de las 12 semanas, al menos 8 controles, esquema que empieza al nacer, no reiniciar vacunas atrasadas, resfriado leve no impide vacunar). Sin fármacos ni dosis; se mantienen como demo hasta validarlos con el MPPS. Las edades exactas de cada vacuna las indica el vacunatorio (no se inventan).
+- **Enrutamiento:** antes, "¿cuándo vacuno a mi bebé?" iba al buscador de insumos y "¿cada cuánto voy a control?" al localizador; ahora las preguntas informativas sobre esos temas van al RAG y las de "dónde/hay" siguen igual.
+- **Cobertura sin relleno:** "debo", "voy", "estoy"… no aparecen en ningún protocolo y bajaban el puntaje de consultas pertinentes; se excluyen solo del cálculo de cobertura (los vectores guardados no cambian y el radar no se afecta). Consultas ajenas siguen en 0,04–0,22.
+- **Seguridad:** la advertencia de hinchazón repentina va en la misma oración que la de pies hinchados, para que el extractor nunca muestre una sin la otra; y los signos de preeclampsia son bandera roja (emergencia antes del RAG).
+
 ## Pendientes
 
 - Lectura de protocolos PDF; protocolos y directorio oficiales del MPPS.

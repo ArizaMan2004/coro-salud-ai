@@ -19,6 +19,11 @@ Bitácora técnica de la capa. Cada cambio termina con una viñeta fechada.
 - 2026-12-16 · backend · Cada llamada a Claude registra lo enviado (tamaños e ids de fragmentos, nunca el texto del ciudadano), tokens y costo en US$; totales por consulta en `dispatchLogs`.
 - 2026-12-16 · backend · `tests/policies.test.js`: identidad oficial, esquemas, ausencia de borrado físico, retención, umbral RAG y costo. `npm test` → 64/64.
 
+- 2026-12-16 · backend · Protocolos de vacunación (esquema, vacunas atrasadas/tarjeta perdida/cuándo posponer, reacciones) y prenatales (control prenatal y señales de alarma, alimentación y cuidados); 15 protocolos en total. El seed versiona cada protocolo y retira lógicamente la versión anterior.
+- 2026-12-16 · backend · RouterAgent: preguntas informativas sobre vacunación o embarazo van al RAG; con "dónde/hay/ambulatorio" siguen a centro o insumo. Concepto `hinchazon`.
+- 2026-12-16 · backend · Cobertura RAG sin palabras de relleno de la pregunta (`QUERY_FILLERS`; el embedding no cambia). El extractor de oraciones pondera menos los conceptos de contexto y descarta oraciones < 60 % de la mejor.
+- 2026-12-16 · backend · Bandera roja `SIGNOS_PREECLAMPSIA` (embarazo + hinchazón de cara/manos, visión borrosa o dolor de cabeza fuerte). `npm test` → 69/69.
+
 ## Modelos Mongoose
 
 Todos con `status: Boolean` (borrado lógico) y `timestamps`. Detalle en `infra-docs/00-global/MODELO-DATOS.md`.

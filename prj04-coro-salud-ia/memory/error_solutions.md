@@ -84,3 +84,15 @@
 
 - **Causa:** una consulta ajena a la salud ("abogado") la enruta el RouterAgent a FUERA_DE_ALCANCE antes de llegar al RAG (comportamiento correcto).
 - **Solución:** la prueba usa una consulta de salud sin protocolo que la respalde ("tensión alta y dolor de cabeza", puntaje 0,64).
+
+## 2026-12-16 — El mensaje nuevo se pegaba al anterior en el orientador
+
+- **Síntoma:** tras enviar con Enter, el cuadro conservaba el texto y la siguiente consulta salía como "texto viejo + texto nuevo" (el contador marcaba 0/1000).
+- **Causa:** si Enter llega antes de que Angular (zoneless) repinte, el binding `[ngModel]="draft()"` pasa de '' a '' (sin cambio) y nunca escribe en el elemento.
+- **Solución:** `send()` limpia también el `<textarea>` (`viewChild`) y Enter usa `form.requestSubmit()` (mismo camino que el botón; respeta la composición de acentos).
+
+## 2026-12-16 — Preguntas de vacunación y embarazo sin respuesta útil
+
+- **Síntoma:** "¿cuándo vacuno a mi bebé?" respondía "no encontré ese insumo" y "¿cada cuánto voy a control?" respondía "no hay centros abiertos".
+- **Causa:** el RouterAgent mandaba esas preguntas al buscador de insumos o al localizador, y los protocolos eran de dos párrafos.
+- **Solución:** regla de preguntas informativas en `routerAgent.js`, 5 protocolos y pruebas en `tests/vaccination-prenatal.test.js`.
