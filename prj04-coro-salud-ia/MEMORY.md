@@ -16,6 +16,8 @@
 - 2026-12-16: puntaje RAG híbrido con umbral oficial 0,75 ("Sin datos verificados" por debajo).
 - 2026-12-16: errores `{ ok:false, message, code, suggestion?, details? }`; modo oscuro de alto contraste por defecto.
 
+- 2026-12-17: manual de usuario (ciudadanía, app Android y consola por rol) en `infra-docs/03-manuales-usuario/src/manual-usuario.md` con capturas; PDF en `por-sistema/`.
+
 Detalle y motivos: `memory/architecture_decisions.md`. Errores resueltos: `memory/error_solutions.md`.
 
 ## Endpoints

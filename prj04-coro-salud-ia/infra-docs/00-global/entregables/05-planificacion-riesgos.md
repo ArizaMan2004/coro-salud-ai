@@ -57,7 +57,7 @@ Cada corte vale 20 % de la nota de la materia (Guía del estudiante, Semana 7):
 | Sistema estable en producción con respaldo programado (`mongodump`) | DevOps |
 | Prueba de la app en teléfonos del equipo; APK firmado y publicado con `version.json` (+2 a la nota final) | Móvil |
 | Video de ejecución de la app | Móvil |
-| Manual de usuario (`infra-docs/03-manuales-usuario`) y documento final | Equipo |
+| Documento final (el manual de usuario ya está listo: `infra-docs/03-manuales-usuario`, 17/12/2026) | Equipo |
 | Reemplazar centros y protocolos de demostración por los oficiales del MPPS | Curaduría sanitaria |
 
 ## 4. Roles
